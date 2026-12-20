@@ -30,6 +30,7 @@ public/index.html   aplikasinya (satu file)
 src/index.js        Cloudflare Worker: endpoint POST /api/estimate yang memanggil Claude API
 src/strava.js       sambungan Strava (OAuth dan ambil aktivitas)
 wrangler.jsonc      konfigurasi Worker (static assets, rate limit, model)
+PANDUAN.md          panduan deploy, update, dan Strava
 ```
 
 Halaman yang sama jalan di dua tempat:
@@ -38,6 +39,8 @@ Halaman yang sama jalan di dua tempat:
 - **Cloudflare:** hitungan lewat Worker ini, dibayar dari API key pemilik. Data tersimpan di browser HP masing-masing (`localStorage`).
 
 ## Deploy ke Cloudflare
+
+> Panduan lengkap langkah demi langkah (deploy pertama, update, sambung Strava dan Garmin, dan solusi masalah) ada di [PANDUAN.md](PANDUAN.md).
 
 Butuh Node.js 22.19 atau lebih baru, akun Cloudflare, dan API key Claude.
 

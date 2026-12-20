@@ -755,7 +755,16 @@ function calc(p){
  if(r.goalOk&&r.pace>0){r.weeks=Math.abs(p.w-p.goal)/r.pace;r.eta=addDays(today,r.weeks*7)}
  return r;
 }
-let C=calc(prof);
+/* Targets use the average of weigh-ins from the last 7 days, so daily
+   water/food swings don't move the target. No weigh-in in that window: latest weight. */
+function avgW(todayW){
+ const from=addDays(today,-6),w={...weights};if(todayW>0)w[today]=todayW;
+ const v=Object.keys(w).filter(d=>d>=from&&d<=today).map(d=>+w[d]).filter(x=>x>0);
+ return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:(todayW>0?todayW:null);
+}
+const avgN=()=>Object.keys(weights).filter(d=>d>=addDays(today,-6)&&d<=today).length;
+const effProf=p=>p&&{...p,w:avgW(p===prof?0:p.w)??p.w};
+let C=calc(effProf(prof));
 const target=()=>C.ok?C.target:legacyTarget;
 const dayT=d=>target()+bonus(d);
 const ptarget=()=>C.ok?C.prot:0;
@@ -794,7 +803,8 @@ function renderHead(){
  $('pfill').style.width=(pt?Math.min(pe/pt,1)*100:0)+'%';
  $('ptip').textContent=pt?protTip(pt-pe):'';
  $('ptip').hidden=!pt;
- $('modeTxt').textContent=prof&&C.ok?MODE[C.mode]+(C.mode!=='jaga'&&C.goalOk?' · '+fmt(prof.w,1)+' → '+fmt(prof.goal,1)+' kg':' · '+fmt(prof.w,1)+' kg'):'';
+ const aw=avgW(),avgTxt=avgN()>1&&aw!=null&&aw!==+prof?.w?' · rata-rata 7 hari '+fmt(aw,1)+' kg':'';
+ $('modeTxt').textContent=prof&&C.ok?MODE[C.mode]+(C.mode!=='jaga'&&C.goalOk?' · '+fmt(prof.w,1)+' → '+fmt(prof.goal,1)+' kg':' · '+fmt(prof.w,1)+' kg')+avgTxt:'';
 }
 function renderMeals(){
  $('meals').innerHTML=MEALS.map(m=>'<button class="chip" data-m="'+m[0]+'" aria-pressed="'+(m[0]===meal)+'">'+m[1]+'</button>').join('');
@@ -987,7 +997,7 @@ function renderReport(){
   return'<li class="food"><div class="t"><b>'+longDate(k)+'</b></div><span class="k">'+fmt(weights[k],1)+' kg'+(ch!=null&&ch!==0?'<small style="color:var(--mute)">'+(ch>0?'+':'−')+fmt(Math.abs(ch),1)+'</small>':'')+'</span></li>'}).join('')+'</ul>';
 }
 
-function render(){C=calc(prof);renderHead();renderLog();renderBanner();renderCopy();renderEx();renderFoods();renderReport()}
+function render(){C=calc(effProf(prof));renderHead();renderLog();renderBanner();renderCopy();renderEx();renderFoods();renderReport()}
 
 /* ---------- Setup form ---------- */
 $('acts').innerHTML=ACT.map((a,i)=>`<label class="opt"><input type="radio" name="act" id="act${i}" value="${i}"${i===1?' checked':''}><span>${a[0]}<small>${a[1]}</small></span></label>`).join('');
@@ -1004,7 +1014,7 @@ function fillForm(p){
  $('goalW').value=p.goal||'';const pi={0.25:'pace1',0.5:'pace2',0.75:'pace3'}[p.pace];if(pi)$(pi).checked=true;$('gdate').value=p.date||'';
 }
 function renderSetup(){
- const p=readForm(),r=calc(p);
+ const p=readForm(),r=calc(effProf(p));
  const lock=r.ok&&r.lockLose;$('mTurun').disabled=lock;
  if(lock&&$('mTurun').checked){$('mJaga').checked=true;return renderSetup()}
  const m=r.ok?r.mode:p.mode;
@@ -1031,7 +1041,7 @@ function renderSetup(){
 $('sForm').addEventListener('input',e=>{if(e.target.name==='pace')$('gdate').value='';renderSetup()});
 $('sForm').addEventListener('change',renderSetup);
 $('sForm').addEventListener('submit',e=>{
- e.preventDefault();const p=readForm(),r=calc(p);if(!r.ok)return;
+ e.preventDefault();const p=readForm(),r=calc(effProf(p));if(!r.ok)return;
  p.mode=r.mode;if(p.mode==='jaga'){p.goal=null;p.date=''}
  const first=!prof;prof=p;
  if(!weights[today]||first||weights[today]!==p.w)weights={...weights,[today]:p.w};
@@ -1077,7 +1087,7 @@ function removeSaved(n){const k=nk(n);saved=saved.filter(x=>nk(x.name)!==k);stor
 function logWeight(inp){
  const kg=num(inp);if(!(kg>=30&&kg<=300)){$(inp).focus();return}
  weights={...weights,[today]:kg};if(prof)prof={...prof,w:kg};store.saveProfile();$(inp).value='';
- C=calc(prof);toast('Berat '+fmt(kg,1)+' kg tersimpan · target sekarang '+fmt(target())+' kkal');
+ C=calc(effProf(prof));toast('Berat '+fmt(kg,1)+' kg tersimpan · target '+fmt(target())+' kkal'+(avgN()>1?' (rata-rata 7 hari '+fmt(avgW(),1)+' kg)':''));
 }
 $('wSave').addEventListener('click',()=>logWeight('wIn'));
 $('wSave2').addEventListener('click',()=>logWeight('wIn2'));

@@ -20,7 +20,7 @@ Aplikasi web penghitung kalori untuk HP, buat yang lagi diet (turun, jaga, atau 
 - **Strava** (versi Cloudflare saja): olahraga dari Strava, termasuk dari jam Garmin yang tersambung ke Strava, masuk otomatis.
 - **Streak:** jumlah hari beruntun nyatet.
 - **Protein tanpa nimbang:** kekurangan protein ditampilkan dalam porsi lauk, misalnya "≈ 2 potong ayam".
-- **Timbang mingguan:** target dihitung ulang otomatis dari berat terbaru.
+- **Timbang mingguan:** target dihitung dari rata-rata berat 7 hari terakhir, jadi naik-turun harian (air, isi perut) nggak bikin target loncat. Kalau 7 hari terakhir belum ada timbangan, dipakai berat terakhir.
 - **Laporan:** total kalori per hari, total dan rata-rata per minggu, rata-rata protein, olahraga, dan grafik berat badan (1, 3, 6 bulan, atau semua) dengan garis target. Riwayat 400 hari terakhir bisa dibuka; data lama nggak dihapus.
 
 ## Struktur

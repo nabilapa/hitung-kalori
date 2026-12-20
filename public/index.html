@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hitung kalori</title>
-<meta name="claude:search" content="Aplikasi diet dan penghitung kalori untuk HP. Isi berat, tinggi, umur, dan aktivitas untuk dapat BMI, kebutuhan kalori, dan target untuk turun, jaga, atau naik berat badan. Catat makanan dari foto, dari daftar sekitar 260 menu Indonesia per kategori, atau ketik nama makanan supaya Claude menghitung kalori dan proteinnya. Protein ditampilkan dalam porsi lauk, ada catatan berat mingguan dan laporan harian serta mingguan. Tampilan peach pastel dengan aksen ungu, mirip calorie tracker atau food diary.">
+<meta name="claude:search" content="Aplikasi diet dan penghitung kalori untuk HP. Isi berat, tinggi, umur, dan aktivitas untuk dapat BMI, kebutuhan kalori, dan target untuk turun, jaga, atau naik berat badan. Catat makanan dari foto, dari daftar sekitar 260 menu Indonesia per kategori, atau ketik nama makanan supaya Claude menghitung kalori dan proteinnya. Protein ditampilkan dalam porsi lauk, menu yang sering dimakan dan makanan tersimpan muncul paling atas, makanan bisa disalin dari hari lain dan diedit, olahraga dicatat untuk nambah jatah makan, ada streak, grafik berat badan, dan laporan harian serta mingguan. Tampilan peach pastel dengan aksen ungu, mirip calorie tracker atau food diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -153,7 +153,7 @@ label.l{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
 .warn{background:light-dark(#fff,rgba(0,0,0,.25));color:var(--ink);border-left:5px solid var(--coral);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px;font-weight:600}
 dialog{border:0;border-radius:20px;padding:20px;max-width:min(420px,92vw);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:24px;font-weight:700;font-size:15px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
+.toast{width:max-content;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:24px;font-weight:700;font-size:15px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
 .toast.on{opacity:1;pointer-events:auto}
 .toast button{border:0;background:none;color:#ffb4a2;font-weight:800;min-height:36px}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
@@ -161,6 +161,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lh{font-weight:800;font-size:15px;margin:14px 0 -4px;color:var(--mute)}
 .ask{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px dashed var(--coral);background:var(--card);border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:700;color:var(--ink)}
 .ask b{color:var(--coral)}
+.ti{display:block;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
+a.btn{display:inline-grid;place-items:center;text-decoration:none}
+.streak{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;margin-top:2px;padding:2px 10px;border-radius:12px;background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.22))}
+.streak svg{flex:none}
+li.lh{list-style:none;font-weight:800;font-size:15px;color:var(--mute);padding:14px 0 2px}
+.tag{display:inline-block;font-size:11px;font-weight:800;color:var(--coral);background:light-dark(#f1edff,#2a2342);border-radius:8px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.unsave{width:36px;height:36px;border-radius:18px;border:0;background:none;color:var(--mute);font-size:18px;flex:none}
+select{width:100%;font-size:16px;min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px}
+.exrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+.sv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:16px;background:light-dark(#fff3ee,#2a1d1b);border:2px solid light-dark(#ffd2c2,#4a2b26)}
+.sv b{flex:1 1 160px}
+.sv .btn{min-height:44px;font-size:15px;background:#fc5200;box-shadow:0 3px 0 #c43f00}
+.sv .btn.alt{background:var(--bg);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.copy{margin-top:16px;background:var(--card);border-radius:16px;padding:12px 14px}
+.copy .row{align-items:center}
+.wch{width:100%;height:auto;aspect-ratio:600/320;display:block;margin-top:4px;color:var(--ink)}
+.mul{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:420px){.exrow{grid-template-columns:1fr 1fr}.exrow>div:first-child{grid-column:1/-1}}
 [hidden]{display:none!important}
 @media(max-width:420px){.hero{grid-template-columns:1fr}.ring{max-width:190px}.dr{grid-template-columns:6.5em minmax(0,1fr) 5em}.wnum{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.three{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -179,7 +197,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
    <nav class="seg"><a href="#catat" id="n-catat" aria-current="page">Catat</a><a href="#laporan" id="n-laporan">Laporan</a></nav>
 
    <div id="h-catat">
-    <div class="dnav"><button class="ib" id="prev" aria-label="Hari sebelumnya">‹</button><b id="dlabel">Hari ini</b><button class="ib" id="next" aria-label="Hari berikutnya">›</button></div>
+    <div class="dnav"><button class="ib" id="prev" aria-label="Hari sebelumnya">‹</button><div style="text-align:center"><b id="dlabel">Hari ini</b><div><span class="streak" id="streak" hidden></span></div></div><button class="ib" id="next" aria-label="Hari berikutnya">›</button></div>
     <div class="hero">
      <div class="ring">
       <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="13"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#7b5cff" stroke-width="13" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s"/></svg>
@@ -188,6 +206,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
      <div class="stats">
       <div class="st"><span>Dimakan</span><b id="eaten">0</b></div>
       <div class="st"><span>Target</span><b id="goal">0</b></div>
+      <div class="st" id="exRow" hidden><span>Bonus olahraga</span><b id="exB">+0</b></div>
       <div><div class="plab"><span>Protein</span><span id="ptxt">0 / 0 g</span></div><div class="pbar"><i id="pfill" style="width:0"></i></div></div>
       <p class="sub" id="modeTxt" style="font-size:14px;margin:0"></p>
      </div>
@@ -225,6 +244,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
    <h2>Seberapa aktif lo?</h2>
    <div class="opts" id="acts"></div>
+   <label class="chk"><input type="checkbox" id="exTrack"> Gw catat olahraga di aplikasi ini (manual atau Strava)</label>
+   <p class="note" id="exTrackNote" style="margin-top:0">Kalau dicentang, pilih aktivitas harian tanpa olahraga. Olahraga ditambahkan terpisah setiap hari (50% kalorinya masuk ke jatah makan), jadi nggak dihitung dua kali.</p>
 
    <h2>Tujuan lo</h2>
    <div class="opts three" role="radiogroup" aria-label="Mode">
@@ -295,7 +316,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
      <div><label class="l" for="mKcal">Kalori (kkal)</label><input type="number" id="mKcal" inputmode="numeric" min="1" max="5000" placeholder="250" required></div>
      <div><label class="l" for="mProt">Protein (g, opsional)</label><input type="number" id="mProt" inputmode="numeric" min="0" max="300" placeholder="8"></div>
     </div>
-    <div class="row" style="margin-top:12px"><button class="btn" type="submit">Tambahkan</button></div>
+    <label class="chk"><input type="checkbox" id="mSave" checked> Simpan ke Makanan Tersimpan biar gampang dicari lagi</label>
+    <div class="row" style="margin-top:8px"><button class="btn" type="submit">Tambahkan</button></div>
    </form>
   </div>
 
@@ -304,6 +326,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
   <h2 id="logH">Makanan hari ini</h2>
   <div id="log"></div>
+  <div class="copy" id="copyBox" hidden>
+   <b class="disp" style="font-size:17px">Makan yang sama kayak hari lain?</b>
+   <div class="row" style="margin-top:8px"><div><label class="l" for="copyFrom">Salin dari</label><select id="copyFrom"></select></div></div>
+   <div class="chips" id="copyMeals" style="margin-top:10px"></div>
+  </div>
+
+  <h2 id="exH">Olahraga hari ini</h2>
+  <div class="card" style="margin-top:0">
+   <div class="exrow">
+    <div><label class="l" for="exType">Jenis</label><select id="exType"></select></div>
+    <div><label class="l" for="exMin">Menit</label><input type="number" id="exMin" inputmode="numeric" min="1" max="600" placeholder="30"></div>
+    <div><label class="l" for="exKcal">Kalori</label><input type="number" id="exKcal" inputmode="numeric" min="1" max="5000" placeholder="otomatis"></div>
+   </div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="exAdd">Tambah olahraga</button></div>
+   <p class="note">Kalori dihitung dari jenis, durasi, dan berat badan lo. 50% kalori olahraga ditambahkan ke jatah makan hari itu, karena perkiraan jam atau aplikasi biasanya kebesaran.</p>
+   <div class="sv" id="stravaBox" hidden></div>
+   <ul class="list" id="exList"></ul>
+  </div>
 
   <div class="card" style="margin-top:22px">
    <b class="disp" style="font-size:18px">Contekan protein tanpa nimbang</b>
@@ -322,12 +362,30 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="note" style="margin-top:-4px">Senin sampai Minggu. Rata-rata dihitung dari hari yang ada catatannya.</p>
   <div id="weeks"></div>
   <h2>Berat badan</h2>
-  <div class="row"><input type="number" id="wIn2" inputmode="decimal" step="0.1" placeholder="Berat hari ini (kg)" aria-label="Berat hari ini"><button class="btn" id="wSave2">Simpan berat</button></div>
+  <div class="chips" id="wRange" style="margin-bottom:6px"></div>
+  <svg class="wch" id="wChart" role="img" aria-label="Grafik berat badan"></svg>
+  <div class="row" style="margin-top:10px"><input type="number" id="wIn2" inputmode="decimal" step="0.1" placeholder="Berat hari ini (kg)" aria-label="Berat hari ini"><button class="btn" id="wSave2">Simpan berat</button></div>
   <div id="wlist"></div>
  </section>
 
  <div class="status" id="dbStatus"></div>
 </main>
+
+<dialog id="edDlg">
+ <form id="edForm" method="dialog">
+  <h2 style="margin-top:0">Ubah makanan</h2>
+  <label class="l" for="edName">Nama</label><input type="text" id="edName" required>
+  <div class="mul" id="edMul" aria-label="Kali porsi"></div>
+  <div class="row" style="margin-top:10px">
+   <div><label class="l" for="edKcal">Kalori</label><input type="number" id="edKcal" inputmode="numeric" min="0" max="5000"></div>
+   <div><label class="l" for="edProt">Protein (g)</label><input type="number" id="edProt" inputmode="numeric" min="0" max="300"></div>
+  </div>
+  <div style="margin-top:10px"><label class="l" for="edMeal">Waktu makan</label><select id="edMeal"></select></div>
+  <label class="chk"><input type="checkbox" id="edKeep"> Simpan ke Makanan Tersimpan</label>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn alt" id="edDel">Hapus</button><button type="submit" class="btn">Simpan</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn alt" id="edCancel">Batal</button></div>
+ </form>
+</dialog>
 
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Batalkan</button></div>
 
@@ -342,7 +400,7 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+Math.round(n));return ymd(d)};
 const longDate=s=>parse(s).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const KEEP=56;
+const KEEP=400; // days of history loaded and browsable
 
 /* name | portion | kcal | protein g, grouped by category (approximate values per common portion) */
 const CATS=[["nasi","Nasi, mi & karbo"],["ayam","Ayam"],["daging","Daging"],["ikan","Ikan & seafood"],["nabati","Telur, tahu, tempe"],["sayur","Sayur & salad"],["kuah","Soto, sup & bakso"],["jajan","Jajanan & gorengan"],["kue","Roti, kue & sarapan"],["buah","Buah"],["minum","Minuman"],["cepat","Fast food & lainnya"]];
@@ -619,15 +677,27 @@ const CHEAT=[["1 potong ayam",25],["1 potong ikan",20],["1 potong daging rendang
 const ACT=[["Jarang gerak","kerja duduk, hampir nggak olahraga",1.2],["Sedikit aktif","jalan kaki atau olahraga ringan 1–3x seminggu",1.375],["Aktif","olahraga 3–5x seminggu",1.55],["Sangat aktif","olahraga berat 6–7x seminggu",1.725],["Kerja fisik berat","pekerjaan fisik plus olahraga",1.9]];
 const MEALS=[["pagi","Sarapan","#ff8a5c"],["siang","Makan siang","#7b5cff"],["malam","Makan malam","#3b1f17"],["camilan","Camilan","#11977a"]];
 const MODE={turun:'Turunin berat',jaga:'Jaga berat',naik:'Naikin berat'};
+/* exercise: key, label, MET. Net kcal = (MET-1) x kg x hours, so resting burn isn't counted twice. */
+const EXS=[["jalan","Jalan santai",3.0],["jalancepat","Jalan cepat",4.3],["lari","Lari",9.8],["sepeda","Bersepeda",7.5],["renang","Renang",7.0],["gym","Gym / angkat beban",5.0],["hiit","HIIT / circuit",8.0],["senam","Senam / aerobik / zumba",6.5],["yoga","Yoga / pilates",2.8],["futsal","Futsal / sepak bola",7.0],["badminton","Badminton",5.5],["basket","Basket",6.5],["hiking","Hiking",6.0],["lain","Lainnya (isi kalori sendiri)",0]];
+const STRAVA_MET={Run:9.8,TrailRun:9.8,VirtualRun:9.8,Ride:7.5,VirtualRide:7.5,MountainBikeRide:8.5,EBikeRide:4,Walk:3.5,Hike:6,Swim:7,WeightTraining:5,Workout:5,Crossfit:8,HighIntensityIntervalTraining:8,Yoga:2.8,Pilates:2.8,Soccer:7,Badminton:5.5,Basketball:6.5,Elliptical:5,StairStepper:8,Rowing:7};
+const EX_SHARE=0.5;
 const DAYS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 const mon=d=>d.toLocaleString('id-ID',{month:'short'});
 
 const today=ymd(new Date());
-let day=today,days={},prof=null,weights={},legacyTarget=2000,store=null,qty={},lastDel=null,view='catat',ready=false;
+let day=today,days={},prof=null,weights={},saved=[],legacyTarget=2000,store=null,qty={},lastDel=null,view='catat',ready=false;
 const hr=new Date().getHours();
 let meal=hr<10?'pagi':hr<15?'siang':hr<18?'camilan':'malam';
 
 const items=d=>(days[d]&&days[d].items)||[];
+const exs=d=>(days[d]&&days[d].ex)||[];
+const extotal=d=>exs(d).reduce((s,x)=>s+(+x.kcal||0),0);
+const bonus=d=>Math.round(extotal(d)*EX_SHARE);
+const exKcal=(met,min,kg)=>Math.max(0,Math.round((met-1)*kg*min/60));
+/* every write of a day goes through here, so items and exercise stay together */
+const emptyDay=doc=>!(doc.items||[]).length&&!(doc.ex||[]).length&&!(doc.xs||[]).length;
+const withDay=(d,doc)=>{const nd={...days};if(emptyDay(doc))delete nd[d];else nd[d]=doc;return nd};
+function putDay(d,patch){const cur=days[d]||{};store.saveDay(d,{date:d,items:patch.items??cur.items??[],ex:patch.ex??cur.ex??[],xs:patch.xs??cur.xs??[]})}
 const total=d=>items(d).reduce((s,i)=>s+(+i.kcal||0),0);
 const ptotal=d=>items(d).reduce((s,i)=>s+(+i.prot||0),0);
 
@@ -639,7 +709,9 @@ function calc(p){
  const hm=p.h/100;r.bmi=p.w/(hm*hm);
  r.cat=r.bmi<18.5?['Kurang','#2b86c5']:r.bmi<23?['Normal','#11977a']:r.bmi<25?['Berlebih','#e07a00']:['Obesitas','#e8434a'];
  r.bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='l'?5:-161);
- r.tdee=r.bmr*ACT[p.act??1][2];
+ r.act=p.exTrack?Math.min(p.act??1,1):(p.act??1);
+ if(p.exTrack&&(p.act??1)>1)r.notes.push('Olahraga dicatat terpisah, jadi aktivitas dasar dihitung "Sedikit aktif". Setiap olahraga yang dicatat nambah jatah makan hari itu.');
+ r.tdee=r.bmr*ACT[r.act][2];
  const min=p.sex==='l'?1500:1200;
  r.lockLose=r.bmi<18.5||p.age<18||!!p.preg;
  if(p.age<18)r.notes.push('Di bawah 18 tahun tubuh masih tumbuh, jadi mode turun dimatikan. Konsultasi ke dokter dulu ya.');
@@ -685,6 +757,7 @@ function calc(p){
 }
 let C=calc(prof);
 const target=()=>C.ok?C.target:legacyTarget;
+const dayT=d=>target()+bonus(d);
 const ptarget=()=>C.ok?C.prot:0;
 
 function protTip(rem){
@@ -704,47 +777,76 @@ const wDates=()=>Object.keys(weights).sort();
 const lastW=()=>{const k=wDates();return k.length?k[k.length-1]:null};
 
 /* ---------- Catat ---------- */
+function streakInfo(){const done=items(today).length>0;let d=done?today:addDays(today,-1),n=0;while(items(d).length&&n<KEEP){n++;d=addDays(d,-1)}return{n,done}}
 function renderHead(){
- const T=target(),e=total(day),left=T-e,p=Math.min(e/T,1),pt=ptarget(),pe=ptotal(day);
+ const B=target(),bn=bonus(day),T=B+bn,e=total(day),left=T-e,p=Math.min(e/T,1),pt=ptarget(),pe=ptotal(day);
  $('dlabel').textContent=dayLabel(day);
  $('next').disabled=day>=today;$('prev').disabled=day<=addDays(today,-(KEEP-1));
+ const st=streakInfo();$('streak').hidden=day!==today||st.n<2;
+ $('streak').textContent='🔥 '+st.n+' hari beruntun'+(st.done?'':' · catat hari ini');
  $('left').textContent=fmt(Math.abs(left));
  $('leftL').textContent=left>=0?'kkal tersisa':'kkal kelebihan';
  $('arc').style.strokeDashoffset=326.7*(1-p);
  $('arc').setAttribute('stroke',left<0?'#d9603f':'#7b5cff');
- $('eaten').textContent=fmt(e);$('goal').textContent=fmt(T);
+ $('eaten').textContent=fmt(e);$('goal').textContent=fmt(B);
+ $('exRow').hidden=!bn;$('exB').textContent='+'+fmt(bn);
  $('ptxt').textContent=fmt(pe)+' / '+fmt(pt)+' g';
  $('pfill').style.width=(pt?Math.min(pe/pt,1)*100:0)+'%';
  $('ptip').textContent=pt?protTip(pt-pe):'';
  $('ptip').hidden=!pt;
- $('modeTxt').textContent=prof&&C.ok?MODE[C.mode]+(C.mode!=='jaga'&&C.goalOk?` · ${fmt(prof.w,1)} → ${fmt(prof.goal,1)} kg`:` · ${fmt(prof.w,1)} kg`):'';
+ $('modeTxt').textContent=prof&&C.ok?MODE[C.mode]+(C.mode!=='jaga'&&C.goalOk?' · '+fmt(prof.w,1)+' → '+fmt(prof.goal,1)+' kg':' · '+fmt(prof.w,1)+' kg'):'';
 }
 function renderMeals(){
- $('meals').innerHTML=MEALS.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="${m[0]===meal}">${m[1]}</button>`).join('');
+ $('meals').innerHTML=MEALS.map(m=>'<button class="chip" data-m="'+m[0]+'" aria-pressed="'+(m[0]===meal)+'">'+m[1]+'</button>').join('');
 }
-let exploring=false,cat='';
+let exploring=false,cat='',shown=[];
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
-function foodRow(i){const f=FOODS[i],n=qty[i]||1;return`<li class="food">
-  <div class="t"><b>${esc(f[0])}</b><small>${esc(f[1])} · ${fmt(f[2])} kkal · ${f[3]} g protein</small></div>
-  <div class="qty"><button data-dq="${i}" aria-label="Kurangi porsi">−</button><span>${fmt(n,1)}×</span><button data-iq="${i}" aria-label="Tambah porsi">+</button></div>
-  <button class="add" data-add="${i}" aria-label="Tambahkan ${esc(f[0])}">+</button></li>`}
+const nk=s=>norm(String(s||'')).replace(/\s+/g,' ').trim();
+const cleanNote=s=>s&&!/^(manual|dari foto|perkiraan Claude)$/.test(s)?String(s).replace(/ · (dari foto|perkiraan Claude)$/,''):'';
+const fromFood=i=>({key:'f'+i,name:FOODS[i][0],portion:FOODS[i][1],kcal:FOODS[i][2],prot:FOODS[i][3],cat:FOODS[i][4]});
+const fromSaved=x=>({key:'s'+nk(x.name),name:x.name,portion:x.portion||'',kcal:+x.kcal||0,prot:+x.prot||0,tag:'tersimpan'});
+/* foods eaten in the last 30 days, ranked by how often and how recently */
+function recentFoods(){
+ const m=new Map(),from=addDays(today,-30),now=Date.now();
+ Object.keys(days).filter(d=>d>=from).forEach(d=>items(d).forEach(i=>{
+  const k=nk(i.name);if(!k)return;const r=m.get(k)||{n:0,ts:-1};r.n++;
+  if((i.ts||0)>=r.ts){r.ts=i.ts||0;r.name=i.name;r.kcal=+i.kcal||0;r.prot=+i.prot||0;r.portion=cleanNote(i.note)}m.set(k,r)}));
+ const score=r=>r.n+(now-r.ts<2*864e5?3:now-r.ts<7*864e5?1:0);
+ return[...m.values()].sort((a,b)=>score(b)-score(a)||b.ts-a.ts).map(r=>({key:'r'+nk(r.name),name:r.name,portion:r.portion,kcal:r.kcal,prot:r.prot,tag:r.n>1?r.n+'× sebulan':''}));
+}
+function foodRow(f,k,opt){const n=qty[f.key]||1;return'<li class="food"><div class="t"><b>'+esc(f.name)+(f.tag?'<span class="tag">'+esc(f.tag)+'</span>':'')+'</b><small>'+(f.portion?esc(f.portion)+' · ':'')+fmt(f.kcal)+' kkal · '+fmt(f.prot)+' g protein</small></div>'+
+ (opt==='unsave'?'<button class="unsave" data-unsave="'+k+'" aria-label="Hapus '+esc(f.name)+' dari tersimpan">🗑</button>':
+ '<div class="qty"><button data-dq="'+k+'" aria-label="Kurangi porsi">−</button><span>'+fmt(n,1)+'×</span><button data-iq="'+k+'" aria-label="Tambah porsi">+</button></div>')+
+ '<button class="add" data-add="'+k+'" aria-label="Tambahkan '+esc(f.name)+'">+</button></li>'}
 function renderFoods(){
- const raw=$('q').value.trim(),q=norm(raw).split(' ').filter(Boolean);
- let ids,head;
+ const raw=$('q').value.trim(),q=nk(raw).split(' ').filter(Boolean);
+ const sv=saved.map(fromSaved),secs=[];let head='';
+ if(cat==='_saved'&&!sv.length)cat='';
  if(q.length){
-  ids=FOODS.map((f,i)=>i).filter(i=>{const h=norm(FOODS[i][0]+' '+FOODS[i][1]);return q.every(w=>h.includes(w))}).slice(0,60);
-  head=ids.length?`Hasil untuk “${raw}”`:'';
+  const seen=new Set(),out=[];
+  for(const f of[...sv,...recentFoods(),...FOODS.map((_,i)=>fromFood(i))]){
+   const k=nk(f.name);if(seen.has(k))continue;const h=nk(f.name+' '+f.portion);if(!q.every(w=>h.includes(w)))continue;
+   seen.add(k);out.push(f);if(out.length>=60)break}
+  secs.push(['',out]);head=out.length?'Hasil untuk “'+raw+'”':'';
  }else if(exploring){
-  ids=FOODS.map((f,i)=>i).filter(i=>!cat||FOODS[i][4]===cat);
-  head=cat?CATS.find(c=>c[0]===cat)[1]+` (${ids.length})`:`Semua menu (${ids.length})`;
- }else{ids=POPULAR;head='Sering dicari'}
+  const list=cat==='_saved'?sv:FOODS.map((_,i)=>fromFood(i)).filter(f=>!cat||f.cat===cat);
+  secs.push(['',list,cat==='_saved'?'unsave':'']);
+  head=cat==='_saved'?'Makanan tersimpan ('+sv.length+')':cat?CATS.find(c=>c[0]===cat)[1]+' ('+list.length+')':'Semua menu ('+list.length+')';
+ }else{
+  const seen=new Set(),take=(arr,n)=>{const o=[];for(const f of arr){const k=nk(f.name);if(seen.has(k))continue;seen.add(k);o.push(f);if(o.length>=n)break}return o};
+  const a=take(recentFoods(),6),b=take(sv,8),c=take(POPULAR.map(fromFood),8);
+  if(a.length)secs.push(['Terakhir & sering lo makan',a]);
+  if(b.length)secs.push(['Makanan tersimpan',b]);
+  if(c.length)secs.push([a.length||b.length?'Menu populer':'Sering dicari',c]);
+ }
+ shown=[];
+ const html=secs.map(([h,list,opt])=>(h?'<li class="lh">'+esc(h)+'</li>':'')+list.map(f=>{shown.push(f);return foodRow(f,shown.length-1,opt)}).join('')).join('');
  $('cats').hidden=!exploring||!!q.length;
- $('cats').innerHTML=[['','Semua'],...CATS].map(c=>`<button class="chip" data-cat="${c[0]}" aria-pressed="${c[0]===cat}">${c[1]}</button>`).join('');
+ $('cats').innerHTML=[['','Semua'],...(sv.length?[['_saved','Tersimpan']]:[]),...CATS].map(c=>'<button class="chip" data-cat="'+c[0]+'" aria-pressed="'+(c[0]===cat)+'">'+c[1]+'</button>').join('');
  $('listH').textContent=head;$('listH').hidden=!head;
- $('explore').hidden=exploring||!!q.length;
- $('explore').textContent=`Jelajahi semua menu (${FOODS.length})`;
- $('foods').innerHTML=ids.map(foodRow).join('')+(q.length?`<li style="list-style:none"><button class="ask" id="askQ">
-  <span style="flex:1">${ids.length?'Bukan yang lo cari?':'Belum ada di daftar.'} <b>Hitung “${esc(raw)}” pakai Claude</b><small style="display:block;color:var(--mute);font-weight:600">Claude bakal ngira-ngira kalori dan proteinnya, lo bisa cek dulu sebelum simpan</small></span><span aria-hidden="true" style="font-size:22px;color:var(--coral)">›</span></button></li>`:'');
+ $('explore').hidden=!!q.length;
+ $('explore').textContent=exploring?'Kembali ke menu singkat':'Jelajahi semua menu ('+FOODS.length+')';
+ $('foods').innerHTML=html+(q.length?'<li style="list-style:none"><button class="ask" id="askQ"><span style="flex:1">'+(shown.length?'Bukan yang lo cari?':'Belum ada di daftar.')+' <b>Hitung “'+esc(raw)+'” pakai Claude</b><small style="display:block;color:var(--mute);font-weight:600">Claude bakal ngira-ngira kalori dan proteinnya, lo bisa cek dulu sebelum simpan</small></span><span aria-hidden="true" style="font-size:22px;color:var(--coral)">›</span></button></li>':'');
 }
 function renderLog(){
  $('logH').textContent=day===today?'Makanan hari ini':'Makanan '+dayLabel(day).toLowerCase();
@@ -752,15 +854,97 @@ function renderLog(){
  if(!all.length){$('log').innerHTML='<div class="empty">Belum ada makanan dicatat. Foto makanan lo di atas, yuk!</div>';return}
  $('log').innerHTML=MEALS.map(m=>{
   const g=all.filter(i=>i.meal===m[0]);if(!g.length)return'';
-  return`<div class="grp"><h3><span>${m[1]}</span><span>${fmt(g.reduce((s,i)=>s+(+i.kcal||0),0))} kkal</span></h3><ul class="list">${g.map(i=>`<li class="food">
-   <div class="t"><b>${esc(i.name)}</b><small>${esc(i.note||'')}${i.note?' · ':''}${new Date(i.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</small></div>
-   <span class="k">${fmt(i.kcal)}${i.prot!=null?`<small>${fmt(i.prot)} g prot</small>`:''}</span><button class="del" data-del="${esc(i.id)}" aria-label="Hapus ${esc(i.name)}">×</button></li>`).join('')}</ul></div>`}).join('');
+  return'<div class="grp"><h3><span>'+m[1]+'</span><span>'+fmt(g.reduce((s,i)=>s+(+i.kcal||0),0))+' kkal</span></h3><ul class="list">'+g.map(i=>'<li class="food">'+
+   '<div class="t"><button class="ti" data-edit="'+esc(i.id)+'" aria-label="Ubah '+esc(i.name)+'"><b>'+esc(i.name)+'</b><small>'+esc(i.note||'')+(i.note?' · ':'')+new Date(i.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'</small></button></div>'+
+   '<span class="k">'+fmt(i.kcal)+(i.prot!=null?'<small>'+fmt(i.prot)+' g prot</small>':'')+'</span><button class="del" data-del="'+esc(i.id)+'" aria-label="Hapus '+esc(i.name)+'">×</button></li>').join('')+'</ul></div>'}).join('')+
+  '<p class="note">Ketuk nama makanan untuk ubah porsi, kalori, atau waktu makan.</p>';
 }
 function renderBanner(){
  const l=lastW();$('wBanner').hidden=!prof||day!==today||(l&&l>addDays(today,-7));
 }
+/* copy meals from another day */
+function renderCopy(){
+ const opts=[...Array(14)].map((_,k)=>addDays(day,-(k+1))).filter(d=>items(d).length);
+ $('copyBox').hidden=!opts.length;if(!opts.length)return;
+ const sel=$('copyFrom'),cur=opts.includes(sel.value)?sel.value:opts[0];
+ sel.innerHTML=opts.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+dayLabel(d)+' · '+fmt(total(d))+' kkal</option>').join('');
+ const src=items(cur),sum=a=>fmt(a.reduce((s,i)=>s+(+i.kcal||0),0));
+ $('copyMeals').innerHTML=MEALS.filter(m=>src.some(i=>i.meal===m[0])).map(m=>'<button class="chip" data-cp="'+m[0]+'">+ '+m[1]+' ('+sum(src.filter(i=>i.meal===m[0]))+')</button>').join('')+
+  '<button class="chip" data-cp="*">+ Semua ('+sum(src)+')</button>';
+}
+/* exercise */
+const curW=()=>prof&&prof.w||(lastW()?weights[lastW()]:60);
+function exAuto(){const x=EXS.find(e=>e[0]===$('exType').value),m=+$('exMin').value;return x&&x[2]&&m>0?exKcal(x[2],m,curW()):0}
+function renderExForm(){const a=exAuto();$('exKcal').placeholder=a?String(a):$('exType').value==='lain'?'wajib':'otomatis'}
+function renderEx(){
+ $('exH').textContent=day===today?'Olahraga hari ini':'Olahraga '+dayLabel(day).toLowerCase();
+ const L=exs(day);
+ $('exList').innerHTML=(L.length?'<li class="lh">'+fmt(extotal(day))+' kkal terbakar · jatah makan +'+fmt(bonus(day))+' kkal</li>':'')+L.map(x=>'<li class="food"><div class="t"><b>'+esc(x.label)+(x.src==='strava'?'<span class="tag" style="color:#fc5200">Strava</span>':'')+'</b><small>'+(x.min?fmt(x.min)+' menit · ':'')+fmt(x.kcal)+' kkal</small></div>'+
+  '<span class="k" style="color:var(--mint)">+'+fmt(Math.round(x.kcal*EX_SHARE))+'</span><button class="del" data-exdel="'+esc(x.id)+'" aria-label="Hapus '+esc(x.label)+'">×</button></li>').join('');
+ renderExForm();
+}
+/* Strava (only when hosted on Cloudflare with the Worker) */
+const inClaude=typeof claude!=='undefined';
+let sv={enabled:false,on:false,name:'',busy:false};
+function renderStrava(){
+ const b=$('stravaBox');b.hidden=!sv.enabled;if(!sv.enabled)return;
+ b.innerHTML=sv.on?'<b>Strava tersambung'+(sv.name?' · '+esc(sv.name):'')+'</b><button class="btn" id="svSync"'+(sv.busy?' disabled':'')+'>'+(sv.busy?'Sinkron…':'Ambil dari Strava')+'</button><button class="btn alt" id="svOff">Putuskan</button>'
+  :'<b>Pakai jam olahraga? Sambungkan Strava, olahraga lo masuk otomatis.</b><a class="btn" href="api/strava/start">Sambungkan Strava</a>';
+}
+async function stravaInit(){
+ if(inClaude)return;
+ try{const r=await fetch('api/strava/status');if(!r.ok)return;const j=await r.json();sv={...sv,enabled:!!j.enabled,on:!!j.connected,name:j.athlete||''}}catch(e){return}
+ const u=new URL(location.href),st=u.searchParams.get('strava');
+ if(st){u.searchParams.delete('strava');history.replaceState(null,'',u.pathname+u.search+u.hash);
+  toast(st==='ok'?'Strava tersambung!':'Strava belum tersambung. Coba lagi ya.');
+  if(st==='ok'&&prof&&!prof.exTrack){prof={...prof,exTrack:true};store.saveProfile()}}
+ renderStrava();if(sv.on)stravaSync(today,true);
+}
+async function stravaSync(d,quiet){
+ if(sv.busy)return;
+ if(quiet){const k='hk-strava-'+d;if(Date.now()-(+sessionStorage.getItem(k)||0)<30*60e3)return;sessionStorage.setItem(k,Date.now())}
+ sv.busy=true;renderStrava();
+ const a=Math.floor(parse(d).getTime()/1000);
+ try{
+  const r=await fetch('api/strava/activities?after='+a+'&before='+(a+86400));
+  if(r.status===401){sv.on=false;toast('Sambungan Strava habis, sambungkan lagi ya.');return}
+  if(r.status===429){if(!quiet)toast('Strava lagi sibuk, coba sebentar lagi.');return}
+  if(!r.ok)throw 0;
+  const acts=((await r.json()).activities)||[],c=days[d]||{};
+  const have=new Set([...(c.ex||[]).filter(x=>x.sid).map(x=>x.sid),...(c.xs||[])]);
+  const add=acts.filter(x=>x&&!have.has(String(x.id))).map(x=>{
+   const min=Math.round((+x.moving_time||0)/60),k=+x.calories>0?Math.round(+x.calories):+x.kilojoules>0?Math.round(+x.kilojoules):exKcal(STRAVA_MET[x.type]||5,min,curW());
+   return{id:uid(),sid:String(x.id),type:'strava',label:String(x.name||x.type||'Olahraga').slice(0,60),min,kcal:Math.min(k,5000),src:'strava',ts:Date.now()}}).filter(x=>x.kcal>0);
+  if(add.length){putDay(d,{ex:[...exs(d),...add]});toast(add.length+' olahraga dari Strava · jatah makan +'+fmt(Math.round(add.reduce((s,x)=>s+x.kcal,0)*EX_SHARE))+' kkal')}
+  else if(!quiet)toast('Nggak ada olahraga baru di Strava untuk hari itu.');
+ }catch(e){if(!quiet)toast('Gagal ambil data Strava. Coba lagi.')}
+ finally{sv.busy=false;renderStrava()}
+}
 
 /* ---------- Laporan ---------- */
+let wRange=90;
+function renderWChart(){
+ const RG=[[30,'1 bulan'],[90,'3 bulan'],[180,'6 bulan'],[0,'Semua']];
+ $('wRange').innerHTML=RG.map(r=>'<button class="chip" data-wr="'+r[0]+'" aria-pressed="'+(r[0]===wRange)+'">'+r[1]+'</button>').join('');
+ const svg=$('wChart'),W=600,H=320;svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const from=wRange?addDays(today,-wRange):'',pts=wDates().filter(d=>d>=from).map(d=>[d,+weights[d]]);
+ if(pts.length<2){svg.innerHTML='<text x="300" y="165" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor" opacity=".55">'+(wDates().length>=2?'Belum cukup data di rentang ini':'Catat berat minimal 2 kali buat lihat grafiknya')+'</text>';svg.setAttribute('aria-label','Grafik berat badan belum ada');return}
+ const goal=prof&&prof.goal&&C.mode!=='jaga'?+prof.goal:null,vals=pts.map(p=>p[1]);
+ let lo=Math.min(...vals,goal??Infinity),hi=Math.max(...vals,goal??-Infinity);const pv=Math.max((hi-lo)*.12,.5);lo-=pv;hi+=pv;
+ const L=62,Rr=14,T=18,B=38,t0=parse(pts[0][0]).getTime(),t1=Math.max(parse(pts[pts.length-1][0]).getTime(),t0+864e5);
+ const X=d=>L+(parse(d).getTime()-t0)/(t1-t0)*(W-L-Rr),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+ let g='';
+ for(let k=0;k<4;k++){const v=lo+(hi-lo)*(k+.5)/4,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" stroke-opacity=".1" stroke-width="2"/><text x="'+(L-8)+'" y="'+(y+5)+'" text-anchor="end" font-size="20" font-weight="700" fill="currentColor" opacity=".6">'+fmt(v,1)+'</text>'}
+ if(goal!=null){const y=Y(goal);g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--mint)" stroke-width="3" stroke-dasharray="8 6"/><text x="'+(W-Rr)+'" y="'+(y-7)+'" text-anchor="end" font-size="20" font-weight="800" style="fill:var(--mint)">target '+fmt(goal,1)+' kg</text>'}
+ const path=pts.map((p,k)=>(k?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+ g+='<path d="'+path+'" fill="none" style="stroke:var(--coral)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+ if(pts.length<=40)g+=pts.map(p=>'<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="5" style="fill:var(--coral)"/>').join('');
+ const lab=d=>{const x=parse(d);return x.getDate()+' '+mon(x)},last=pts[pts.length-1];
+ g+='<text x="'+L+'" y="'+(H-6)+'" font-size="20" font-weight="700" fill="currentColor" opacity=".6">'+lab(pts[0][0])+'</text><text x="'+(W-Rr)+'" y="'+(H-6)+'" text-anchor="end" font-size="20" font-weight="700" fill="currentColor" opacity=".6">'+lab(last[0])+'</text>';
+ g+='<text x="'+Math.min(X(last[0]),W-Rr)+'" y="'+(Y(last[1])-12)+'" text-anchor="end" font-size="23" font-weight="800" fill="currentColor">'+fmt(last[1],1)+' kg</text>';
+ svg.innerHTML=g;
+ svg.setAttribute('aria-label','Grafik berat badan: dari '+fmt(pts[0][1],1)+' kg ('+lab(pts[0][0])+') ke '+fmt(last[1],1)+' kg ('+lab(last[0])+')'+(goal!=null?', target '+fmt(goal,1)+' kg':''));
+}
 function renderReport(){
  const T=target(),ds=[...Array(7)].map((_,k)=>addDays(today,k-6));
  const vals=ds.map(total),logged=ds.filter(d=>items(d).length),sum=vals.reduce((a,b)=>a+b,0),psum=ds.reduce((a,d)=>a+ptotal(d),0);
@@ -770,39 +954,40 @@ function renderReport(){
  const base=wBefore.length?weights[wBefore[wBefore.length-1]]:(w7.length?weights[w7[0]]:null),now=wk.length?weights[wk[wk.length-1]]:null;
  if(base!=null&&now!=null&&wk.length>1){const dlt=now-base;$('r7w').textContent=(dlt>0?'+':dlt<0?'−':'')+fmt(Math.abs(dlt),1)+' kg'}else $('r7w').textContent='–';
  const allDays=Object.keys(days).filter(d=>items(d).length).sort();
- const span=allDays.length?Math.round((parse(today)-parse(allDays[0]))/864e5)+1:0;
- $('r7note').textContent=span>=7?'Laporan 7 hari lo sudah lengkap. Keren, konsisten!':`Laporan mingguan lengkap setelah 7 hari pencatatan. Sekarang baru ${span} hari, lanjut terus ya!`;
+ const span=allDays.length?Math.round((parse(today)-parse(allDays[0]))/864e5)+1:0,st=streakInfo();
+ $('r7note').textContent=(span>=7?'Laporan 7 hari lo sudah lengkap. Keren, konsisten!':'Laporan mingguan lengkap setelah 7 hari pencatatan. Sekarang baru '+span+' hari, lanjut terus ya!')+(st.n>=2?' 🔥 '+st.n+' hari beruntun nyatet.':'');
 
- const max=Math.max(T*1.25,...vals,1);
- $('week').innerHTML=ds.map((d,k)=>{const v=vals[k];return`<button class="wd" data-day="${d}" aria-label="${dayLabel(d)}: ${fmt(v)} kkal">
-  <span class="v">${v?fmt(v):''}</span><span class="b${v>T?' over':''}" style="height:${v/max*120}px"></span><small>${d===today?'Ini':DAYS[parse(d).getDay()]}</small></button>`}).join('');
+ const max=Math.max(T*1.25,...ds.map(dayT),...vals,1);
+ $('week').innerHTML=ds.map((d,k)=>{const v=vals[k];return'<button class="wd" data-day="'+d+'" aria-label="'+dayLabel(d)+': '+fmt(v)+' kkal">'+
+  '<span class="v">'+(v?fmt(v):'')+'</span><span class="b'+(v>dayT(d)?' over':'')+'" style="height:'+(v/max*120)+'px"></span><small>'+(d===today?'Ini':DAYS[parse(d).getDay()])+'</small></button>'}).join('');
  $('goalLine').style.bottom=(26+T/max*120)+'px';$('goalTxt').textContent='target '+fmt(T);
 
  const dl=[...Array(14)].map((_,k)=>addDays(today,-k));
- $('days').innerHTML=dl.map(d=>{const v=total(d),n=items(d).length,diff=v-T;return`<button class="dr" data-day="${d}">
-  <span>${dayLabel(d)}<small>${n?fmt(ptotal(d))+' g protein':'kosong'}</small></span>
-  <span class="bar"><i class="${v>T?'over':''}" style="width:${Math.min(v/Math.max(T*1.5,1),1)*100}%"></i></span>
-  <b>${v?fmt(v):'–'}${v?`<small style="display:block;font-size:12px;color:${diff>0?'var(--coral)':'var(--mint)'}">${diff>0?'+':'−'}${fmt(Math.abs(diff))}</small>`:''}</b></button>`}).join('');
+ $('days').innerHTML=dl.map(d=>{const v=total(d),n=items(d).length,dt=dayT(d),diff=v-dt,bn=bonus(d);return'<button class="dr" data-day="'+d+'">'+
+  '<span>'+dayLabel(d)+'<small>'+(n?fmt(ptotal(d))+' g protein':'kosong')+(bn?' · olahraga +'+fmt(bn):'')+'</small></span>'+
+  '<span class="bar"><i class="'+(v>dt?'over':'')+'" style="width:'+Math.min(v/Math.max(dt*1.5,1),1)*100+'%"></i></span>'+
+  '<b>'+(v?fmt(v):'–')+(v?'<small style="display:block;font-size:12px;color:'+(diff>0?'var(--coral)':'var(--mint)')+'">'+(diff>0?'+':'−')+fmt(Math.abs(diff))+'</small>':'')+'</b></button>'}).join('');
 
  const t=parse(today),dow=(t.getDay()+6)%7,thisMon=addDays(today,-dow);
  $('weeks').innerHTML=[0,1,2,3].map(w=>{
   const start=addDays(thisMon,-7*w),end=addDays(start,6),wd=[...Array(7)].map((_,k)=>addDays(start,k)).filter(d=>d<=today);
-  const lg=wd.filter(d=>items(d).length),s=wd.reduce((a,d)=>a+total(d),0),n=lg.length,avg=n?s/n:0,pavg=n?wd.reduce((a,d)=>a+ptotal(d),0)/n:0,over=wd.filter(d=>total(d)>T).length;
+  const lg=wd.filter(d=>items(d).length),s=wd.reduce((a,d)=>a+total(d),0),n=lg.length,avg=n?s/n:0,tavg=n?lg.reduce((a,d)=>a+dayT(d),0)/n:T,pavg=n?wd.reduce((a,d)=>a+ptotal(d),0)/n:0,over=wd.filter(d=>total(d)>dayT(d)).length,exk=wd.reduce((a,d)=>a+extotal(d),0);
   const ww=wk.filter(d=>d>=start&&d<=end),wv=ww.length?weights[ww[ww.length-1]]:null;
   const a=parse(start),b=parse(end);
-  return`<div class="wcard"><h3><span>${w===0?'Minggu ini':w===1?'Minggu lalu':w+' minggu lalu'}</span><small>${a.getDate()} ${mon(a)} – ${b.getDate()} ${mon(b)}</small></h3>
-  <div class="wnum"><div><b>${fmt(s)}</b><span>kkal total</span></div><div><b>${fmt(avg)}</b><span>rata-rata/hari</span></div><div><b>${fmt(pavg)} g</b><span>protein/hari</span></div><div><b>${wv!=null?fmt(wv,1):'–'}</b><span>berat (kg)</span></div></div>
-  ${n?`<p class="note"><span class="flag ${avg>T?'up':'ok'}">${avg>T?'Rata-rata di atas target':'Rata-rata sesuai target'}</span> ${n} hari tercatat, ${over} lewat target</p>`:'<p class="note">Belum ada catatan.</p>'}</div>`}).join('');
+  return'<div class="wcard"><h3><span>'+(w===0?'Minggu ini':w===1?'Minggu lalu':w+' minggu lalu')+'</span><small>'+a.getDate()+' '+mon(a)+' – '+b.getDate()+' '+mon(b)+'</small></h3>'+
+  '<div class="wnum"><div><b>'+fmt(s)+'</b><span>kkal total</span></div><div><b>'+fmt(avg)+'</b><span>rata-rata/hari</span></div><div><b>'+fmt(pavg)+' g</b><span>protein/hari</span></div><div><b>'+(wv!=null?fmt(wv,1):'–')+'</b><span>berat (kg)</span></div></div>'+
+  (n?'<p class="note"><span class="flag '+(avg>tavg?'up':'ok')+'">'+(avg>tavg?'Rata-rata di atas target':'Rata-rata sesuai target')+'</span> '+n+' hari tercatat, '+over+' lewat target'+(exk?' · olahraga '+fmt(exk)+' kkal':'')+'</p>':'<p class="note">Belum ada catatan.</p>')+'</div>'}).join('');
 
+ renderWChart();
  if(!wk.length){$('wlist').innerHTML='<p class="note">Belum ada catatan berat.</p>';return}
  const first=weights[wk[0]],last=weights[wk[wk.length-1]],d=last-first;
  const rows=wk.slice(-8).reverse();
- $('wlist').innerHTML=`<div class="card"><b class="disp" style="font-size:19px">${fmt(first,1)} → ${fmt(last,1)} kg</b> <span class="flag ${(C.mode==='naik'?d>=0:d<=0)?'ok':'up'}">${d>0?'+':d<0?'−':''}${fmt(Math.abs(d),1)} kg sejak ${longDate(wk[0])}</span></div>
-  <ul class="list">${rows.map((k,i)=>{const prev=wk[wk.indexOf(k)-1],ch=prev?weights[k]-weights[prev]:null;
-  return`<li class="food"><div class="t"><b>${longDate(k)}</b></div><span class="k">${fmt(weights[k],1)} kg${ch!=null&&ch!==0?`<small style="color:var(--mute)">${ch>0?'+':'−'}${fmt(Math.abs(ch),1)}</small>`:''}</span></li>`}).join('')}</ul>`;
+ $('wlist').innerHTML='<div class="card"><b class="disp" style="font-size:19px">'+fmt(first,1)+' → '+fmt(last,1)+' kg</b> <span class="flag '+((C.mode==='naik'?d>=0:d<=0)?'ok':'up')+'">'+(d>0?'+':d<0?'−':'')+fmt(Math.abs(d),1)+' kg sejak '+longDate(wk[0])+'</span></div>'+
+  '<ul class="list">'+rows.map(k=>{const prev=wk[wk.indexOf(k)-1],ch=prev?weights[k]-weights[prev]:null;
+  return'<li class="food"><div class="t"><b>'+longDate(k)+'</b></div><span class="k">'+fmt(weights[k],1)+' kg'+(ch!=null&&ch!==0?'<small style="color:var(--mute)">'+(ch>0?'+':'−')+fmt(Math.abs(ch),1)+'</small>':'')+'</span></li>'}).join('')+'</ul>';
 }
 
-function render(){C=calc(prof);renderHead();renderLog();renderBanner();renderReport()}
+function render(){C=calc(prof);renderHead();renderLog();renderBanner();renderCopy();renderEx();renderFoods();renderReport()}
 
 /* ---------- Setup form ---------- */
 $('acts').innerHTML=ACT.map((a,i)=>`<label class="opt"><input type="radio" name="act" id="act${i}" value="${i}"${i===1?' checked':''}><span>${a[0]}<small>${a[1]}</small></span></label>`).join('');
@@ -811,10 +996,10 @@ function readForm(){
  const q=s=>document.querySelector(s);
  return{sex:$('sexL').checked?'l':'p',age:num('age'),h:num('ht'),w:num('wt'),preg:$('preg').checked,
   act:+(q('[name=act]:checked')?.value??1),mode:q('[name=mode]:checked')?.value||'jaga',
-  goal:num('goalW')||null,pace:+(q('[name=pace]:checked')?.value||0.5),date:$('gdate').value||''};
+  exTrack:$('exTrack').checked,goal:num('goalW')||null,pace:+(q('[name=pace]:checked')?.value||0.5),date:$('gdate').value||''};
 }
 function fillForm(p){
- $(p.sex==='l'?'sexL':'sexP').checked=true;$('age').value=p.age;$('ht').value=p.h;$('wt').value=p.w;$('preg').checked=!!p.preg;
+ $(p.sex==='l'?'sexL':'sexP').checked=true;$('age').value=p.age;$('ht').value=p.h;$('wt').value=p.w;$('preg').checked=!!p.preg;$('exTrack').checked=!!p.exTrack;
  $('act'+(p.act??1)).checked=true;$({turun:'mTurun',jaga:'mJaga',naik:'mNaik'}[p.mode]||'mJaga').checked=true;
  $('goalW').value=p.goal||'';const pi={0.25:'pace1',0.5:'pace2',0.75:'pace3'}[p.pace];if(pi)$(pi).checked=true;$('gdate').value=p.date||'';
 }
@@ -873,15 +1058,26 @@ function toast(msg,canUndo){
  $('toastT').textContent=msg;$('undo').hidden=!canUndo;$('toast').classList.add('on');
  clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4000);
 }
-function addItems(arr){
- const d=day,list=[...items(d),...arr.map(it=>({id:uid(),meal,ts:Date.now(),...it}))];
- store.saveDay(d,list);
- toast('+'+fmt(arr.reduce((s,i)=>s+i.kcal,0))+' kkal'+(arr.length===1?' · '+arr[0].name:' ditambahkan'));
+/* undo restores the whole day as it was before the last change */
+let undoSnap=null;
+function snap(d){const c=days[d]||{};undoSnap={d,items:[...(c.items||[])],ex:[...(c.ex||[])],xs:[...(c.xs||[])]}}
+function addItems(arr,msg){
+ const d=day;snap(d);
+ putDay(d,{items:[...items(d),...arr.map(it=>({id:uid(),meal,ts:Date.now(),...it}))]});
+ toast(msg||'+'+fmt(arr.reduce((s,i)=>s+i.kcal,0))+' kkal'+(arr.length===1?' · '+arr[0].name:' ditambahkan'),true);
 }
+/* Makanan tersimpan */
+const isSaved=n=>saved.some(x=>nk(x.name)===nk(n));
+function upsertSaved(list){
+ let s=saved;
+ list.forEach(f=>{const k=nk(f.name);if(!k)return;s=[{name:String(f.name).trim().slice(0,80),portion:String(f.portion||'').slice(0,60),kcal:Math.max(0,Math.round(+f.kcal||0)),prot:Math.max(0,Math.round(+f.prot||0)),ts:Date.now()},...s.filter(x=>nk(x.name)!==k)]});
+ saved=s.slice(0,200);store.saveProfile();
+}
+function removeSaved(n){const k=nk(n);saved=saved.filter(x=>nk(x.name)!==k);store.saveProfile()}
 function logWeight(inp){
  const kg=num(inp);if(!(kg>=30&&kg<=300)){$(inp).focus();return}
  weights={...weights,[today]:kg};if(prof)prof={...prof,w:kg};store.saveProfile();$(inp).value='';
- C=calc(prof);toast(`Berat ${fmt(kg,1)} kg tersimpan · target sekarang ${fmt(target())} kkal`);
+ C=calc(prof);toast('Berat '+fmt(kg,1)+' kg tersimpan · target sekarang '+fmt(target())+' kkal');
 }
 $('wSave').addEventListener('click',()=>logWeight('wIn'));
 $('wSave2').addEventListener('click',()=>logWeight('wIn2'));
@@ -890,10 +1086,10 @@ $('wSave2').addEventListener('click',()=>logWeight('wIn2'));
 function localStore(){
  let s={};
  try{s=JSON.parse(localStorage.getItem('hitung-kalori-v1'))||{}}catch(e){}
- days=s.days||{};legacyTarget=s.target||2000;prof=s.profile||null;weights=s.weights||{};
- const save=()=>{try{localStorage.setItem('hitung-kalori-v1',JSON.stringify({days,target:legacyTarget,profile:prof,weights}))}catch(e){}};
+ days=s.days||{};legacyTarget=s.target||2000;prof=s.profile||null;weights=s.weights||{};saved=Array.isArray(s.saved)?s.saved:[];
+ const save=()=>{try{localStorage.setItem('hitung-kalori-v1',JSON.stringify({days,target:legacyTarget,profile:prof,weights,saved}))}catch(e){$('dbStatus').textContent='Penyimpanan browser penuh, data baru tidak tersimpan.'}};
  ready=true;render();show(location.hash.slice(1));
- return{saveDay(d,list){days={...days,[d]:{date:d,items:list}};save();render()},saveProfile(){save();render()}};
+ return{saveDay(d,doc){days=withDay(d,doc);save();render()},saveProfile(){save();render()}};
 }
 
 /* ---------- storage: your account (db) ---------- */
@@ -908,16 +1104,16 @@ function dbStore(db,id){
   const nd={};s.docs.forEach(x=>{nd[x.id]=x.data()});days=nd;render();
  },()=>{$('dbStatus').textContent='Catatan makanan tidak bisa dimuat sekarang.'});
  pref.onSnapshot(s=>{
-  if(s.exists){const d=s.data();prof=d.profile?{...d.profile}:null;weights={...(d.weights||{})};if(d.target)legacyTarget=+d.target}
+  if(s.exists){const d=s.data();prof=d.profile?{...d.profile}:null;weights={...(d.weights||{})};saved=Array.isArray(d.saved)?d.saved:[];if(d.target)legacyTarget=+d.target}
   if(s.exists||!s.metadata.fromCache){
    clearTimeout(timer);$('dbStatus').textContent='';
    const was=ready;ready=true;render();if(!was||(!prof&&view!=='setup'))show(location.hash.slice(1));
   }
  },()=>{clearTimeout(timer);$('dbStatus').textContent='Profil tidak bisa dimuat sekarang.'});
  return{
-  saveDay(d,list){days={...days,[d]:{date:d,items:list}};render();
-   write(d,()=>list.length?col.doc(d).set({date:d,items:list}):col.doc(d).delete())},
-  saveProfile(){render();const body={profile:prof,weights,target:target()};write('profile',()=>pref.set(body))}
+  saveDay(d,doc){days=withDay(d,doc);render();
+   write(d,()=>emptyDay(doc)?col.doc(d).delete():col.doc(d).set(doc))},
+  saveProfile(){render();const body={profile:prof,weights,target:target(),saved};write('profile',()=>pref.set(body))}
  };
 }
 
@@ -927,24 +1123,27 @@ $('meals').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(
  ['foto','cari','man'].forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t});
 }));
 $('q').addEventListener('input',renderFoods);
-$('explore').addEventListener('click',()=>{exploring=true;cat='';renderFoods()});
+$('explore').addEventListener('click',()=>{exploring=!exploring;cat='';renderFoods();if(!exploring)$('t-cari').scrollIntoView({block:'nearest'})});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderFoods()}});
 $('foods').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='askQ'){runEstimate({text:$('q').value.trim()},'Claude lagi ngitung…');return}
- if(b.dataset.iq){const i=b.dataset.iq;qty[i]=Math.min((qty[i]||1)+.5,10);renderFoods()}
- if(b.dataset.dq){const i=b.dataset.dq;qty[i]=Math.max((qty[i]||1)-.5,.5);renderFoods()}
- if(b.dataset.add){const i=+b.dataset.add,f=FOODS[i],n=qty[i]||1;
-  addItems([{name:f[0],kcal:Math.round(f[2]*n),prot:Math.round(f[3]*n),note:(n!==1?fmt(n,1)+'× ':'')+f[1]}]);qty[i]=1;renderFoods()}
+ const pick=k=>shown[+k];
+ if(b.dataset.iq){const f=pick(b.dataset.iq);qty[f.key]=Math.min((qty[f.key]||1)+.5,10);renderFoods()}
+ if(b.dataset.dq){const f=pick(b.dataset.dq);qty[f.key]=Math.max((qty[f.key]||1)-.5,.5);renderFoods()}
+ if(b.dataset.unsave){const f=pick(b.dataset.unsave);removeSaved(f.name);toast('Dihapus dari tersimpan: '+f.name)}
+ if(b.dataset.add){const f=pick(b.dataset.add),n=qty[f.key]||1;
+  addItems([{name:f.name,kcal:Math.round(f.kcal*n),prot:Math.round(f.prot*n),note:(n!==1?fmt(n,1)+'× ':'')+(f.portion||'')}]);qty[f.key]=1;renderFoods()}
 });
 $('log').addEventListener('click',e=>{
+ const ed=e.target.closest('[data-edit]');if(ed){openEdit(ed.dataset.edit);return}
  const b=e.target.closest('[data-del]');if(!b)return;
  const all=items(day),it=all.find(i=>i.id===b.dataset.del);if(!it)return;
- lastDel={d:day,it};store.saveDay(day,all.filter(i=>i!==it));toast('Dihapus: '+it.name,true);
+ snap(day);putDay(day,{items:all.filter(i=>i!==it)});toast('Dihapus: '+it.name,true);
 });
 $('undo').addEventListener('click',()=>{
- if(!lastDel)return;const{d,it}=lastDel;lastDel=null;
- store.saveDay(d,[...items(d),it].sort((a,b)=>a.ts-b.ts));$('toast').classList.remove('on');
+ if(!undoSnap)return;const u=undoSnap;undoSnap=null;
+ store.saveDay(u.d,{date:u.d,items:u.items,ex:u.ex,xs:u.xs});$('toast').classList.remove('on');
 });
 $('prev').addEventListener('click',()=>{day=addDays(day,-1);render()});
 $('next').addEventListener('click',()=>{if(day<today){day=addDays(day,1);render()}});
@@ -952,10 +1151,82 @@ const goDay=e=>{const b=e.target.closest('[data-day]');if(b){day=b.dataset.day;r
 $('week').addEventListener('click',goDay);$('days').addEventListener('click',goDay);
 $('manForm').addEventListener('submit',e=>{
  e.preventDefault();const n=$('mName').value.trim(),k=Math.round(+$('mKcal').value),pr=$('mProt').value===''?null:Math.max(0,Math.round(+$('mProt').value));
- if(!n||!(k>0))return;const it={name:n,kcal:k,note:'manual'};if(pr!=null)it.prot=pr;addItems([it]);
+ if(!n||!(k>0))return;const it={name:n.slice(0,80),kcal:k,note:'manual'};if(pr!=null)it.prot=pr;
+ if($('mSave').checked)upsertSaved([{name:n,kcal:k,prot:pr||0}]);
+ addItems([it]);
  $('mName').value='';$('mKcal').value='';$('mProt').value='';
 });
-$('cheat').innerHTML=CHEAT.map(c=>`<li class="food" style="padding:7px 0"><div class="t"><b>${c[0]}</b></div><span class="k" style="color:var(--mint)">± ${c[1]} g</span></li>`).join('');
+$('cheat').innerHTML=CHEAT.map(c=>'<li class="food" style="padding:7px 0"><div class="t"><b>'+c[0]+'</b></div><span class="k" style="color:var(--mint)">± '+c[1]+' g</span></li>').join('');
+
+/* copy from another day */
+$('copyFrom').addEventListener('change',renderCopy);
+$('copyMeals').addEventListener('click',e=>{
+ const b=e.target.closest('[data-cp]');if(!b)return;
+ const from=$('copyFrom').value,m=b.dataset.cp,src=items(from).filter(i=>m==='*'||i.meal===m);if(!src.length)return;
+ snap(day);const now=Date.now();
+ putDay(day,{items:[...items(day),...src.map((i,k)=>({...i,id:uid(),ts:now+k}))]});
+ toast('+'+fmt(src.reduce((s,i)=>s+(+i.kcal||0),0))+' kkal disalin dari '+dayLabel(from).toLowerCase(),true);
+});
+
+/* edit a logged item */
+let edId=null,edBase=null,edWas=false,edX=1;
+function openEdit(id){
+ const it=items(day).find(i=>i.id===id);if(!it)return;
+ edId=id;edX=1;edBase={kcal:+it.kcal||0,prot:it.prot!=null?+it.prot:null};edWas=isSaved(it.name);
+ $('edName').value=it.name;$('edKcal').value=it.kcal;$('edProt').value=it.prot??'';
+ $('edMeal').innerHTML=MEALS.map(m=>'<option value="'+m[0]+'"'+(m[0]===it.meal?' selected':'')+'>'+m[1]+'</option>').join('');
+ $('edKeep').checked=edWas;
+ $('edMul').innerHTML=[.5,1,1.5,2,3].map(x=>'<button type="button" class="chip" data-x="'+x+'" aria-pressed="'+(x===1)+'">'+fmt(x,1)+'× porsi</button>').join('');
+ $('edDlg').showModal();
+}
+$('edMul').addEventListener('click',e=>{
+ const b=e.target.closest('[data-x]');if(!b)return;const x=+b.dataset.x;edX=x;
+ $('edKcal').value=Math.round(edBase.kcal*x);if(edBase.prot!=null)$('edProt').value=Math.round(edBase.prot*x);
+ [...$('edMul').children].forEach(c=>c.setAttribute('aria-pressed',c===b));
+});
+$('edForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const all=items(day),it=all.find(i=>i.id===edId);if(!it){$('edDlg').close();return}
+ const name=$('edName').value.trim(),kv=$('edKcal').value,k=Math.round(+kv);
+ if(!name){$('edName').focus();return}if(kv===''||!(k>=0)){$('edKcal').focus();return}
+ const nu={...it,name:name.slice(0,80),kcal:k,meal:$('edMeal').value},pv=$('edProt').value;
+ if(pv==='')delete nu.prot;else nu.prot=Math.max(0,Math.round(+pv));
+ if(edX!==1)nu.note=fmt(edX,1)+'× '+(cleanNote(it.note)||'porsi');
+ snap(day);putDay(day,{items:all.map(i=>i===it?nu:i)});
+ if($('edKeep').checked)upsertSaved([{name:nu.name,kcal:nu.kcal,prot:nu.prot||0,portion:cleanNote(nu.note)}]);
+ else if(edWas)removeSaved(it.name);
+ $('edDlg').close();toast('Diperbarui: '+nu.name,true);
+});
+$('edDel').addEventListener('click',()=>{
+ const all=items(day),it=all.find(i=>i.id===edId);$('edDlg').close();if(!it)return;
+ snap(day);putDay(day,{items:all.filter(i=>i!==it)});toast('Dihapus: '+it.name,true);
+});
+$('edCancel').addEventListener('click',()=>$('edDlg').close());
+
+/* exercise */
+$('exType').innerHTML=EXS.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');
+['exType','exMin'].forEach(i=>$(i).addEventListener('input',renderExForm));
+$('exAdd').addEventListener('click',()=>{
+ const x=EXS.find(e=>e[0]===$('exType').value),m=Math.round(+$('exMin').value)||0,k=Math.min(Math.round(+$('exKcal').value)||exAuto(),5000);
+ if(!(k>0)){($('exType').value==='lain'?$('exKcal'):$('exMin')).focus();return}
+ snap(day);putDay(day,{ex:[...exs(day),{id:uid(),type:x[0],label:x[1],min:m||null,kcal:k,src:'manual',ts:Date.now()}]});
+ $('exMin').value='';$('exKcal').value='';
+ let msg=x[1]+' · jatah makan +'+fmt(Math.round(k*EX_SHARE))+' kkal';
+ if(prof&&!prof.exTrack){const hi=(prof.act??1)>1;prof={...prof,exTrack:true};store.saveProfile();if(hi)msg+='. Aktivitas dasar disesuaikan biar nggak dihitung dua kali'}
+ toast(msg,true);
+});
+$('exList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-exdel]');if(!b)return;
+ const L=exs(day),x=L.find(i=>i.id===b.dataset.exdel);if(!x)return;
+ snap(day);const c=days[day]||{};
+ putDay(day,{ex:L.filter(i=>i!==x),xs:x.sid?[...(c.xs||[]),x.sid]:(c.xs||[])});toast('Dihapus: '+x.label,true);
+});
+$('stravaBox').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='svSync')stravaSync(day,false);
+ if(b.id==='svOff'){try{await fetch('api/strava/disconnect',{method:'POST'})}catch(x){}sv.on=false;sv.name='';renderStrava();toast('Strava diputus. Olahraga yang sudah masuk tetap ada.')}
+});
+$('wRange').addEventListener('click',e=>{const b=e.target.closest('[data-wr]');if(b){wRange=+b.dataset.wr;renderWChart()}});
 
 /* ---------- Foto -> Claude ---------- */
 let photo=null,aiItems=[],photoUrl=null;
@@ -992,7 +1263,8 @@ function renderAi(){
   <input type="number" inputmode="numeric" min="0" data-k="${k}" data-f="kcal" value="${it.kcal}" aria-label="Kalori ${k+1}">
   <input type="number" inputmode="numeric" min="0" data-k="${k}" data-f="prot" value="${it.prot}" aria-label="Protein ${k+1}">
   <button class="del" data-rm="${k}" aria-label="Buang ${esc(it.name)}">×</button>${it.portion?`<small>${esc(it.portion)}</small>`:''}</div>`).join('')}
-  <div class="row" style="margin-top:12px"><button class="btn" id="aiSave">Simpan · <span id="aiSum">${fmt(sum)} kkal · ${fmt(ps)} g protein</span></button></div>
+  <label class="chk"><input type="checkbox" id="aiKeep"${aiSrc==='teks'?' checked':''}> Simpan ke Makanan Tersimpan</label>
+  <div class="row" style="margin-top:8px"><button class="btn" id="aiSave">Simpan · <span id="aiSum">${fmt(sum)} kkal · ${fmt(ps)} g protein</span></button></div>
   <p class="note">Tebakan Claude, bisa meleset tergantung porsi dan cara masak.</p></div>`;
 }
 $('aiOut').addEventListener('input',e=>{
@@ -1005,6 +1277,7 @@ $('aiOut').addEventListener('click',e=>{
  if(b.dataset.rm){aiItems.splice(+b.dataset.rm,1);renderAi();return}
  if(b.id==='aiSave'){
   const ok=aiItems.filter(i=>String(i.name).trim()).map(i=>({name:String(i.name).trim().slice(0,80),kcal:+i.kcal||0,prot:+i.prot||0,note:(i.portion?i.portion+' · ':'')+(aiSrc==='foto'?'dari foto':'perkiraan Claude')}));
+  if(ok.length&&$('aiKeep')&&$('aiKeep').checked)upsertSaved(aiItems.filter(i=>String(i.name).trim()).map(i=>({name:i.name,kcal:i.kcal,prot:i.prot,portion:i.portion})));
   if(ok.length)addItems(ok);resetPhoto();$('q').value='';renderFoods();
  }
 });
@@ -1045,7 +1318,7 @@ async function runEstimate(input,msg){
 $('aiGo').addEventListener('click',()=>{if(photo)runEstimate({image:photo,hint:$('hint').value.trim()},'Claude lagi lihat fotonya…')});
 
 /* ---------- start ---------- */
-store={saveDay(d,list){days={...days,[d]:{date:d,items:list}};render()},saveProfile(){render()}};
+store={saveDay(d,doc){days=withDay(d,doc);render()},saveProfile(){render()}};
 renderMeals();renderFoods();render();show(location.hash.slice(1));
 (async()=>{
  let db=null,id=null;
@@ -1053,9 +1326,10 @@ renderMeals();renderFoods();render();show(location.hash.slice(1));
  if(db){try{const u=await claude.use('user');id=u&&await u.id()}catch(e){}}
  if(db&&id){store=dbStore(db,id)}
  else{store=localStore();$('dbStatus').textContent='Data disimpan di browser ini saja.'}
+ stravaInit();
 })();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#sForm input,#q,#hint,#mName,#mKcal,#mProt,#wIn,#wIn2').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#sForm input,#q,#hint,#mName,#mKcal,#mProt,#mSave,#wIn,#wIn2,#exType,#exMin,#exKcal').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

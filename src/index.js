@@ -3,6 +3,7 @@
 // handles POST /api/estimate, which asks Claude to estimate calories and protein
 // from a food photo (base64 JPEG) or a short text description.
 import Anthropic from "@anthropic-ai/sdk";
+import { handleStrava } from "./strava.js";
 
 const MAX_BODY = 3_000_000; // ~2 MB JPEG after base64; the page sends <=1024 px images
 const MAX_TEXT = 300;
@@ -45,6 +46,7 @@ const json = (data, status = 200) =>
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/strava/")) return handleStrava(request, env, url);
     if (url.pathname !== "/api/estimate") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 

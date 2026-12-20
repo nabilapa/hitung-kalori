@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hitung kalori</title>
-<meta name="claude:search" content="Aplikasi diet dan penghitung kalori untuk HP. Isi berat, tinggi, umur, dan aktivitas untuk dapat BMI, kebutuhan kalori, dan target untuk turun, jaga, atau naik berat badan, lalu foto makanan supaya Claude menghitung kalori dan proteinnya. Protein ditampilkan dalam porsi lauk seperti potong ayam atau tempe, ada catatan berat mingguan dan laporan harian serta mingguan. Tampilan peach pastel dengan aksen ungu yang ceria, mirip calorie tracker atau food diary.">
+<meta name="claude:search" content="Aplikasi diet dan penghitung kalori untuk HP. Isi berat, tinggi, umur, dan aktivitas untuk dapat BMI, kebutuhan kalori, dan target untuk turun, jaga, atau naik berat badan. Catat makanan dari foto, dari daftar sekitar 260 menu Indonesia per kategori, atau ketik nama makanan supaya Claude menghitung kalori dan proteinnya. Protein ditampilkan dalam porsi lauk, ada catatan berat mingguan dan laporan harian serta mingguan. Tampilan peach pastel dengan aksen ungu, mirip calorie tracker atau food diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -156,6 +156,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:24px;font-weight:700;font-size:15px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
 .toast.on{opacity:1;pointer-events:auto}
 .toast button{border:0;background:none;color:#ffb4a2;font-weight:800;min-height:36px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips.scroll .chip{flex:none}
+.lh{font-weight:800;font-size:15px;margin:14px 0 -4px;color:var(--mute)}
+.ask{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px dashed var(--coral);background:var(--card);border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:700;color:var(--ink)}
+.ask b{color:var(--coral)}
 [hidden]{display:none!important}
 @media(max-width:420px){.hero{grid-template-columns:1fr}.ring{max-width:190px}.dr{grid-template-columns:6.5em minmax(0,1fr) 5em}.wnum{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.three{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -272,13 +277,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
    <label class="l" for="hint" style="margin-top:12px">Keterangan tambahan (opsional)</label>
    <input type="text" id="hint" placeholder="Misal: porsi setengah, es teh gula sedikit" autocomplete="off">
    <div class="row" style="margin-top:10px"><button class="btn" id="aiGo" disabled>Hitung kalorinya</button><button class="btn alt" id="aiReset" hidden>Ganti foto</button></div>
-   <div class="status" id="aiStatus"></div>
-   <div id="aiOut"></div>
   </div>
 
   <div class="pane" id="p-cari" hidden>
-   <input type="search" id="q" placeholder="Cari: nasi, ayam, bakso…" autocomplete="off" aria-label="Cari makanan">
+   <input type="search" id="q" placeholder="Cari: soto, ayam geprek, boba…" autocomplete="off" aria-label="Cari makanan">
+   <div id="cats" class="chips scroll" style="margin-top:10px" hidden></div>
+   <p class="lh" id="listH">Sering dicari</p>
    <ul class="list" id="foods"></ul>
+   <div class="row" style="margin-top:12px"><button class="btn alt" id="explore">Jelajahi semua menu</button></div>
    <p class="note">Angka kalori dan protein adalah perkiraan per porsi umum.</p>
   </div>
 
@@ -292,6 +298,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="row" style="margin-top:12px"><button class="btn" type="submit">Tambahkan</button></div>
    </form>
   </div>
+
+  <div class="status" id="aiStatus"></div>
+  <div id="aiOut"></div>
 
   <h2 id="logH">Makanan hari ini</h2>
   <div id="log"></div>
@@ -335,23 +344,277 @@ const longDate=s=>parse(s).toLocaleDateString('id-ID',{day:'numeric',month:'long
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const KEEP=56;
 
-/* name, portion, kcal, protein g */
-const FOODS=[
-["Nasi putih","1 piring (150 g)",195,4],["Nasi goreng","1 piring",350,10],["Nasi uduk","1 piring",330,6],
-["Nasi kuning","1 piring",320,6],["Bubur ayam","1 mangkok",370,12],["Lontong","1 buah",140,3],
-["Mi goreng","1 piring",420,10],["Mi instan goreng","1 bungkus",390,8],["Mi instan kuah","1 bungkus",350,8],
-["Mi ayam","1 mangkok",420,15],["Bakso","1 mangkok",350,20],["Soto ayam","1 mangkok",310,18],
-["Ayam goreng paha","1 potong",260,22],["Ayam goreng dada","1 potong",300,28],["Ayam bakar","1 potong",230,25],
-["Rendang daging","1 potong",195,18],["Sate ayam","10 tusuk + bumbu",400,30],["Lele goreng","1 ekor",240,18],
-["Ikan goreng","1 potong",180,20],["Telur rebus","1 butir",75,6],["Telur ceplok","1 butir",110,6],
-["Telur dadar","1 butir",120,7],["Tempe goreng","1 potong",110,10],["Tahu goreng","1 potong",80,5],
-["Bakwan","1 buah",140,3],["Pisang goreng","1 buah",160,1],["Gado-gado","1 piring",330,14],
-["Pecel sayur","1 piring",270,10],["Sayur bayam","1 mangkok",40,3],["Sayur asem","1 mangkok",80,2],
-["Capcay","1 piring",200,8],["Martabak manis","1 potong",250,5],["Martabak telur","1 potong",200,9],
-["Roti tawar","1 lembar",70,2],["Pisang","1 buah",105,1],["Apel","1 buah",95,0],["Pepaya","1 potong",60,1],
-["Kopi hitam","1 gelas",5,0],["Kopi susu gula aren","1 gelas",200,4],["Teh manis","1 gelas",90,0],
-["Susu full cream","1 gelas (250 ml)",150,8],["Yogurt","1 cup",100,5],["Jus alpukat","1 gelas",320,4],["Air putih","1 gelas",0,0]
-];
+/* name | portion | kcal | protein g, grouped by category (approximate values per common portion) */
+const CATS=[["nasi","Nasi, mi & karbo"],["ayam","Ayam"],["daging","Daging"],["ikan","Ikan & seafood"],["nabati","Telur, tahu, tempe"],["sayur","Sayur & salad"],["kuah","Soto, sup & bakso"],["jajan","Jajanan & gorengan"],["kue","Roti, kue & sarapan"],["buah","Buah"],["minum","Minuman"],["cepat","Fast food & lainnya"]];
+const RAW={
+nasi:`Nasi putih|1 piring (150 g)|195|4
+Nasi merah|1 piring (150 g)|165|4
+Nasi goreng|1 piring|350|10
+Nasi goreng spesial|1 piring (telur + ayam)|550|22
+Nasi uduk|1 piring|330|6
+Nasi kuning|1 piring|320|6
+Nasi liwet|1 piring|300|6
+Nasi kebuli|1 piring|550|20
+Nasi briyani|1 piring|520|20
+Nasi padang|1 bungkus (rendang + sayur)|750|28
+Nasi rames|1 piring|600|20
+Nasi campur Bali|1 piring|650|28
+Nasi pecel|1 piring|450|14
+Nasi gudeg|1 porsi lengkap|600|20
+Nasi jinggo|1 bungkus|350|10
+Nasi bakar|1 bungkus|400|14
+Nasi kucing|1 bungkus|200|5
+Nasi tim ayam|1 mangkok|350|16
+Nasi lemak|1 piring|500|14
+Bubur ayam|1 mangkok|370|12
+Bubur kacang hijau|1 mangkok|250|7
+Bubur sumsum|1 mangkok|200|2
+Ketupat|1 buah|160|3
+Lontong|1 buah|140|3
+Kentang rebus|1 buah sedang|130|3
+Ubi rebus|1 buah sedang|120|1
+Singkong rebus|1 potong|160|1
+Jagung rebus|1 tongkol|120|4
+Mi goreng|1 piring|420|10
+Mi instan goreng|1 bungkus|390|8
+Mi instan kuah|1 bungkus|350|8
+Mi ayam|1 mangkok|420|15
+Mi ayam bakso|1 mangkok|500|22
+Mi rebus|1 porsi|400|12
+Mi aceh|1 piring|550|18
+Bihun goreng|1 piring|350|8
+Kwetiau goreng|1 piring|480|14
+Kwetiau siram|1 piring|450|16`,
+ayam:`Ayam goreng paha|1 potong|260|22
+Ayam goreng dada|1 potong|300|28
+Ayam goreng tepung (crispy)|1 potong|350|24
+Ayam bakar|1 potong|230|25
+Ayam geprek|1 potong + sambal|400|26
+Ayam penyet|1 potong|350|25
+Ayam pop|1 potong|220|24
+Ayam betutu|1 potong|280|26
+Ayam taliwang|1 potong|300|26
+Ayam rica-rica|1 porsi|280|24
+Opor ayam|1 potong + kuah|320|22
+Ayam kecap|1 potong|280|23
+Ayam teriyaki|1 porsi|320|25
+Sate ayam|10 tusuk + bumbu|400|30
+Sate taichan|10 tusuk|250|30
+Dada ayam rebus|100 g|165|31
+Sayap ayam goreng|1 buah|150|10
+Ati ampela goreng|1 tusuk|100|10
+Ceker ayam|5 buah|200|15
+Chicken katsu|1 porsi|450|25
+Nugget ayam|5 potong|250|12`,
+daging:`Rendang daging|1 potong|195|18
+Empal / gepuk|1 potong|180|18
+Semur daging|1 porsi|250|20
+Sate kambing|10 tusuk|450|30
+Sate padang|10 tusuk + kuah|450|25
+Gulai kambing|1 mangkok|400|22
+Tongseng kambing|1 mangkok|380|22
+Sapi lada hitam|1 porsi|300|24
+Bistik daging|1 porsi|350|26
+Dendeng balado|1 porsi|250|20
+Iga bakar|1 porsi|450|28
+Steak sapi|200 g|500|50
+Sosis goreng|2 buah|200|8
+Bakso daging (butir)|5 butir|200|14
+Kornet|2 sdm|100|7`,
+ikan:`Ikan goreng|1 potong|180|20
+Lele goreng|1 ekor|240|18
+Pecel lele|1 porsi (lele + nasi + sambal)|600|22
+Ikan bakar|1 potong|160|22
+Gurame goreng|1 ekor sedang|450|40
+Nila bakar|1 ekor|250|30
+Ikan pindang|1 ekor|150|20
+Pepes ikan|1 bungkus|150|18
+Ikan asin goreng|1 potong|80|10
+Teri goreng|2 sdm|80|8
+Tongkol balado|1 potong|180|20
+Ikan kembung goreng|1 ekor|200|20
+Salmon panggang|100 g|210|22
+Tuna kaleng|1/2 kaleng|100|20
+Udang goreng tepung|5 ekor|250|14
+Udang saus padang|1 porsi|300|22
+Cumi goreng tepung|1 porsi|300|15
+Cumi hitam|1 porsi|200|18
+Kepiting saus padang|1 porsi|350|25
+Kerang rebus|1 porsi|150|18
+Otak-otak|5 buah|150|8
+Pempek kapal selam|1 buah + cuko|350|12
+Pempek lenjer|1 potong + cuko|200|8`,
+nabati:`Telur rebus|1 butir|75|6
+Telur ceplok|1 butir|110|6
+Telur dadar|1 butir|120|7
+Telur balado|1 butir|140|6
+Telur puyuh|5 butir|75|6
+Telur asin|1 butir|130|9
+Orak-arik telur|1 porsi|150|9
+Tempe goreng|1 potong|110|10
+Tempe mendoan|1 potong|130|6
+Tempe orek|1 porsi|200|10
+Tempe bacem|1 potong|150|9
+Tahu goreng|1 potong|80|5
+Tahu isi|1 buah|130|5
+Tahu bacem|1 potong|100|6
+Tahu telur|1 porsi|350|15
+Tahu sumedang|5 buah|200|10
+Perkedel kentang|1 buah|100|2
+Perkedel jagung|1 buah|110|2`,
+sayur:`Sayur bayam|1 mangkok|40|3
+Sayur asem|1 mangkok|80|2
+Sayur lodeh|1 mangkok|150|4
+Sayur sop|1 mangkok|80|3
+Tumis kangkung|1 porsi|100|3
+Cah brokoli|1 porsi|90|4
+Capcay|1 piring|200|8
+Urap|1 porsi|120|4
+Gado-gado|1 piring|330|14
+Pecel sayur|1 piring|270|10
+Karedok|1 piring|250|9
+Ketoprak|1 piring|400|14
+Lotek|1 piring|300|11
+Terong balado|1 porsi|150|2
+Sayur nangka (gudeg)|1 porsi|200|3
+Daun singkong rebus|1 porsi|50|4
+Sayur labu siam|1 mangkok|90|2
+Salad sayur|1 mangkok|80|2
+Lalapan|1 porsi|20|1
+Sambal|1 sdm|30|0`,
+kuah:`Soto ayam|1 mangkok|310|18
+Soto betawi|1 mangkok|450|22
+Soto daging|1 mangkok|350|22
+Soto Lamongan|1 mangkok|320|18
+Coto Makassar|1 mangkok|400|25
+Rawon|1 mangkok|330|22
+Sop buntut|1 mangkok|450|28
+Sop iga|1 mangkok|400|25
+Sop kambing|1 mangkok|380|22
+Sup ayam|1 mangkok|200|15
+Bakso|1 mangkok|350|20
+Bakso urat|1 mangkok|400|22
+Bakso Malang|1 mangkok|400|18
+Tekwan|1 mangkok|250|12
+Seblak|1 mangkok|450|8
+Garang asem|1 porsi|250|20
+Tengkleng|1 mangkok|400|20`,
+jajan:`Bakwan|1 buah|140|3
+Pisang goreng|1 buah|160|1
+Cireng|5 buah|200|1
+Cilok|10 butir|200|4
+Cimol|1 porsi|250|1
+Batagor|1 porsi|350|12
+Siomay|1 porsi|350|14
+Risoles|1 buah|150|4
+Lumpia goreng|1 buah|150|4
+Pastel|1 buah|170|4
+Kroket|1 buah|150|4
+Martabak manis|1 potong|250|5
+Martabak telur|1 potong|200|9
+Klepon|5 buah|180|2
+Onde-onde|1 buah|120|2
+Kue lapis|1 potong|150|1
+Lemper ayam|1 buah|150|5
+Kue cubit|5 buah|180|3
+Serabi|1 buah|130|2
+Getuk|1 potong|150|1
+Ubi goreng|1 potong|150|1
+Singkong goreng|1 potong|180|1
+Keripik kentang|1 bungkus kecil (35 g)|180|2
+Kerupuk|1 buah besar|60|1
+Rempeyek|1 buah|80|2
+Kacang goreng|1 genggam (30 g)|180|7
+Cakwe|1 buah|200|4
+Kue putu|5 buah|180|2
+Dimsum ayam|4 buah|200|12
+Cokelat batang|1 bar (40 g)|210|3
+Es krim|1 cone|200|3
+Puding|1 cup|150|3`,
+kue:`Roti tawar|1 lembar|70|2
+Roti gandum|1 lembar|70|3
+Roti bakar cokelat|1 porsi|400|8
+Roti manis isi|1 buah|250|6
+Roti lapis telur|1 porsi|300|14
+Donat gula|1 buah|250|4
+Donat cokelat|1 buah|300|4
+Croissant|1 buah|230|5
+Bolu / brownies|1 potong|200|3
+Nastar|5 buah|200|2
+Biskuit|3 keping|130|2
+Wafer|1 bungkus kecil|140|2
+Pancake|2 lembar|230|6
+Bakpao|1 buah|200|6
+Oatmeal|1 mangkok|150|5
+Sereal + susu|1 mangkok|250|8
+Granola|1/2 mangkok|250|6`,
+buah:`Pisang|1 buah|105|1
+Apel|1 buah|95|0
+Jeruk|1 buah|60|1
+Pepaya|1 potong|60|1
+Mangga|1 buah|150|2
+Semangka|1 potong|50|1
+Melon|1 potong|40|1
+Nanas|1 potong|50|1
+Anggur|1 genggam|60|1
+Alpukat|1/2 buah|160|2
+Salak|3 buah|80|1
+Jambu biji|1 buah|70|3
+Rambutan|5 buah|70|1
+Durian|3 biji|200|2
+Pir|1 buah|100|1
+Stroberi|1 mangkok kecil|50|1
+Kurma|3 buah|70|1
+Buah naga|1/2 buah|60|1
+Rujak buah|1 porsi|250|2`,
+minum:`Air putih|1 gelas|0|0
+Kopi hitam|1 gelas|5|0
+Kopi hitam + gula|1 gelas|50|0
+Kopi susu gula aren|1 gelas|200|4
+Kopi sachet 3 in 1|1 gelas|120|1
+Cappuccino|1 gelas|130|6
+Caffe latte|1 gelas|190|10
+Teh tawar|1 gelas|0|0
+Teh manis|1 gelas|90|0
+Es teh manis|1 gelas besar|120|0
+Thai tea / teh susu|1 gelas|250|3
+Boba / bubble tea|1 gelas|400|3
+Susu full cream|1 gelas (250 ml)|150|8
+Susu low fat|1 gelas (250 ml)|100|8
+Susu kedelai|1 gelas|130|7
+Susu cokelat|1 kotak (200 ml)|180|6
+Yogurt|1 cup|100|5
+Yakult|1 botol|50|1
+Susu protein (whey)|1 scoop + air|120|24
+Jus alpukat|1 gelas|320|4
+Jus jeruk|1 gelas|110|2
+Jus mangga|1 gelas|180|1
+Es jeruk|1 gelas|120|1
+Es campur|1 mangkok|350|3
+Es cendol / dawet|1 gelas|300|2
+Es kelapa muda|1 gelas|150|1
+Minuman bersoda|1 kaleng|140|0
+Minuman isotonik|1 botol|90|0
+Wedang jahe|1 gelas|60|0
+Jamu kunyit asam|1 botol|80|0`,
+cepat:`Burger daging|1 buah|450|25
+Cheeseburger|1 buah|350|17
+Kentang goreng|1 porsi sedang|350|4
+Pizza|1 slice|280|12
+Hot dog|1 buah|300|11
+Corn dog|1 buah|300|8
+Spaghetti bolognese|1 piring|550|22
+Sandwich ayam|1 buah|350|20
+Kebab|1 buah|450|22
+Chicken wings|4 buah|350|25
+Rice bowl ayam|1 mangkok|550|25
+Sushi|6 potong|300|12
+Ramen|1 mangkok|500|20
+Takoyaki|6 buah|300|10
+Tteokbokki|1 porsi|400|8`
+};
+const FOODS=CATS.flatMap(([c])=>RAW[c].split('\n').map(l=>{const[n,p,k,g]=l.split('|');return[n,p,+k,+g,c]}));
+const POPULAR=["Nasi putih","Ayam goreng paha","Telur ceplok","Tempe goreng","Mi instan goreng","Nasi goreng","Bakso","Es teh manis"].map(n=>FOODS.findIndex(f=>f[0]===n)).filter(i=>i>=0);
 const CHEAT=[["1 potong ayam",25],["1 potong ikan",20],["1 potong daging rendang",18],["1 potong tempe",10],["1 gelas susu",8],["1 butir telur",6],["1 potong tahu",5]];
 const ACT=[["Jarang gerak","kerja duduk, hampir nggak olahraga",1.2],["Sedikit aktif","jalan kaki atau olahraga ringan 1–3x seminggu",1.375],["Aktif","olahraga 3–5x seminggu",1.55],["Sangat aktif","olahraga berat 6–7x seminggu",1.725],["Kerja fisik berat","pekerjaan fisik plus olahraga",1.9]];
 const MEALS=[["pagi","Sarapan","#ff8a5c"],["siang","Makan siang","#7b5cff"],["malam","Makan malam","#3b1f17"],["camilan","Camilan","#11977a"]];
@@ -459,14 +722,29 @@ function renderHead(){
 function renderMeals(){
  $('meals').innerHTML=MEALS.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="${m[0]===meal}">${m[1]}</button>`).join('');
 }
-function renderFoods(){
- const q=$('q').value.trim().toLowerCase();
- const list=FOODS.map((f,i)=>[f,i]).filter(([f])=>!q||f[0].toLowerCase().includes(q));
- $('foods').innerHTML=list.length?list.map(([f,i])=>{const n=qty[i]||1;return`<li class="food">
+let exploring=false,cat='';
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
+function foodRow(i){const f=FOODS[i],n=qty[i]||1;return`<li class="food">
   <div class="t"><b>${esc(f[0])}</b><small>${esc(f[1])} · ${fmt(f[2])} kkal · ${f[3]} g protein</small></div>
   <div class="qty"><button data-dq="${i}" aria-label="Kurangi porsi">−</button><span>${fmt(n,1)}×</span><button data-iq="${i}" aria-label="Tambah porsi">+</button></div>
-  <button class="add" data-add="${i}" aria-label="Tambahkan ${esc(f[0])}">+</button></li>`}).join('')
-  :`<li class="empty">Nggak ketemu. Coba tab <b>Foto</b> atau <b>Manual</b>.</li>`;
+  <button class="add" data-add="${i}" aria-label="Tambahkan ${esc(f[0])}">+</button></li>`}
+function renderFoods(){
+ const raw=$('q').value.trim(),q=norm(raw).split(' ').filter(Boolean);
+ let ids,head;
+ if(q.length){
+  ids=FOODS.map((f,i)=>i).filter(i=>{const h=norm(FOODS[i][0]+' '+FOODS[i][1]);return q.every(w=>h.includes(w))}).slice(0,60);
+  head=ids.length?`Hasil untuk “${raw}”`:'';
+ }else if(exploring){
+  ids=FOODS.map((f,i)=>i).filter(i=>!cat||FOODS[i][4]===cat);
+  head=cat?CATS.find(c=>c[0]===cat)[1]+` (${ids.length})`:`Semua menu (${ids.length})`;
+ }else{ids=POPULAR;head='Sering dicari'}
+ $('cats').hidden=!exploring||!!q.length;
+ $('cats').innerHTML=[['','Semua'],...CATS].map(c=>`<button class="chip" data-cat="${c[0]}" aria-pressed="${c[0]===cat}">${c[1]}</button>`).join('');
+ $('listH').textContent=head;$('listH').hidden=!head;
+ $('explore').hidden=exploring||!!q.length;
+ $('explore').textContent=`Jelajahi semua menu (${FOODS.length})`;
+ $('foods').innerHTML=ids.map(foodRow).join('')+(q.length?`<li style="list-style:none"><button class="ask" id="askQ">
+  <span style="flex:1">${ids.length?'Bukan yang lo cari?':'Belum ada di daftar.'} <b>Hitung “${esc(raw)}” pakai Claude</b><small style="display:block;color:var(--mute);font-weight:600">Claude bakal ngira-ngira kalori dan proteinnya, lo bisa cek dulu sebelum simpan</small></span><span aria-hidden="true" style="font-size:22px;color:var(--coral)">›</span></button></li>`:'');
 }
 function renderLog(){
  $('logH').textContent=day===today?'Makanan hari ini':'Makanan '+dayLabel(day).toLowerCase();
@@ -649,8 +927,11 @@ $('meals').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(
  ['foto','cari','man'].forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t});
 }));
 $('q').addEventListener('input',renderFoods);
+$('explore').addEventListener('click',()=>{exploring=true;cat='';renderFoods()});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderFoods()}});
 $('foods').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.id==='askQ'){runEstimate({text:$('q').value.trim()},'Claude lagi ngitung…');return}
  if(b.dataset.iq){const i=b.dataset.iq;qty[i]=Math.min((qty[i]||1)+.5,10);renderFoods()}
  if(b.dataset.dq){const i=b.dataset.dq;qty[i]=Math.max((qty[i]||1)-.5,.5);renderFoods()}
  if(b.dataset.add){const i=+b.dataset.add,f=FOODS[i],n=qty[i]||1;
@@ -712,7 +993,7 @@ function renderAi(){
   <input type="number" inputmode="numeric" min="0" data-k="${k}" data-f="prot" value="${it.prot}" aria-label="Protein ${k+1}">
   <button class="del" data-rm="${k}" aria-label="Buang ${esc(it.name)}">×</button>${it.portion?`<small>${esc(it.portion)}</small>`:''}</div>`).join('')}
   <div class="row" style="margin-top:12px"><button class="btn" id="aiSave">Simpan · <span id="aiSum">${fmt(sum)} kkal · ${fmt(ps)} g protein</span></button></div>
-  <p class="note">Tebakan Claude dari foto, bisa meleset tergantung porsi dan cara masak.</p></div>`;
+  <p class="note">Tebakan Claude, bisa meleset tergantung porsi dan cara masak.</p></div>`;
 }
 $('aiOut').addEventListener('input',e=>{
  const k=e.target.dataset.k,f=e.target.dataset.f;if(k==null)return;
@@ -723,28 +1004,45 @@ $('aiOut').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.rm){aiItems.splice(+b.dataset.rm,1);renderAi();return}
  if(b.id==='aiSave'){
-  const ok=aiItems.filter(i=>String(i.name).trim()).map(i=>({name:String(i.name).trim().slice(0,80),kcal:+i.kcal||0,prot:+i.prot||0,note:(i.portion?i.portion+' · ':'')+'dari foto'}));
-  if(ok.length)addItems(ok);resetPhoto();
+  const ok=aiItems.filter(i=>String(i.name).trim()).map(i=>({name:String(i.name).trim().slice(0,80),kcal:+i.kcal||0,prot:+i.prot||0,note:(i.portion?i.portion+' · ':'')+(aiSrc==='foto'?'dari foto':'perkiraan Claude')}));
+  if(ok.length)addItems(ok);resetPhoto();$('q').value='';renderFoods();
  }
 });
-$('aiGo').addEventListener('click',async()=>{
- if(!photo)return;
+/* One estimator, two backends: Claude inside claude.ai (sample capability),
+   or the Cloudflare Worker at /api/estimate when hosted there. */
+const PROMPT_IMG=hint=>`Kamu ahli gizi Indonesia. Lihat foto ini, kenali setiap makanan dan minuman yang terlihat, perkirakan porsinya dari foto, lalu perkirakan kalori dan protein (gram) masing-masing.${hint?`\nKeterangan dari pengguna: """${hint}"""`:''}`;
+const PROMPT_TXT=text=>`Kamu ahli gizi Indonesia. Pengguna makan: """${text}""". Pecah jadi item makanan/minuman, pakai porsi umum di Indonesia kalau porsinya tidak disebut, lalu perkirakan kalori dan protein (gram) masing-masing.`;
+const FORMAT=`\nBalas HANYA JSON: {"items":[{"name":"nama makanan singkat dalam bahasa Indonesia","portion":"porsi, misal 1 piring sedang","kcal":angka bulat,"protein":angka bulat gram}]}. Kalau bukan makanan atau minuman, balas {"items":[]}.`;
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function estimate({image,text,hint}){
  let sample=null;try{sample=await claude.use('sample')}catch(e){}
- let canImg=false;
- if(sample){try{canImg=!!(await sample.limits()).images}catch(e){}}
- if(!sample||!canImg){$('aiStatus').textContent='Hitung dari foto belum tersedia di sini. Pakai tab Cari menu atau Manual dulu ya.';return}
- $('aiGo').disabled=true;$('aiStatus').textContent='Claude lagi lihat fotonya…';aiItems=[];renderAi();
- const hint=$('hint').value.trim();
+ if(sample){
+  if(image){let ok=false;try{ok=!!(await sample.limits()).images}catch(e){}if(!ok)throw{code:'unavailable'}}
+  return sample.json((image?PROMPT_IMG(hint):PROMPT_TXT(text))+FORMAT,image?{images:[image],modelTier:'default'}:{modelTier:'default'});
+ }
+ const body=image?{image:await toB64(image),hint}:{text};
+ let r;try{r=await fetch('api/estimate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})}catch(e){throw{code:'unavailable'}}
+ if(r.status===429)throw{code:'rate_limited'};
+ if(r.status===404||r.status===405)throw{code:'unavailable'};
+ if(!r.ok)throw{code:'failed'};
+ return r.json();
+}
+let busy=false,aiSrc='foto';
+async function runEstimate(input,msg){
+ if(busy)return;busy=true;$('aiGo').disabled=true;
+ aiSrc=input.image?'foto':'teks';$('aiStatus').textContent=msg;aiItems=[];renderAi();
+ $('aiStatus').scrollIntoView({block:'nearest'});
  try{
-  const r=await sample.json(`Kamu ahli gizi Indonesia. Lihat foto ini, kenali setiap makanan dan minuman yang terlihat, perkirakan porsinya dari foto, lalu perkirakan kalori dan protein (gram) masing-masing.${hint?`\nKeterangan dari pengguna: """${hint}"""`:''}
-Balas HANYA JSON: {"items":[{"name":"nama makanan singkat dalam bahasa Indonesia","portion":"porsi yang terlihat, misal 1 piring sedang","kcal":angka bulat,"protein":angka bulat gram}]}. Kalau di foto tidak ada makanan atau minuman, balas {"items":[]}.`,{images:[photo],modelTier:'default'});
+  const r=await estimate(input);
   aiItems=((r&&r.items)||[]).filter(i=>i&&i.name&&+i.kcal>=0).slice(0,20).map(i=>({name:String(i.name).slice(0,80),portion:String(i.portion||'').slice(0,60),kcal:Math.round(+i.kcal),prot:Math.max(0,Math.round(+i.protein||0))}));
-  $('aiStatus').textContent=aiItems.length?'':'Claude nggak nemu makanan di foto itu. Coba foto lebih dekat atau pakai input manual.';
-  renderAi();
+  $('aiStatus').textContent=aiItems.length?'':input.image?'Claude nggak nemu makanan di foto itu. Coba foto lebih dekat atau pakai Cari menu.':'Claude nggak ngenalin itu sebagai makanan. Coba tulis lebih jelas.';
+  renderAi();if(aiItems.length)$('aiOut').scrollIntoView({block:'nearest'});
  }catch(e){
-  $('aiStatus').textContent=e&&e.code==='rate_limited'?'Lagi kebanyakan permintaan, coba sebentar lagi.':e&&e.code==='not_granted'?'Izin untuk Claude belum diberikan.':'Gagal menghitung. Coba lagi.';
- }finally{$('aiGo').disabled=!photo}
-});
+  const c=e&&e.code;
+  $('aiStatus').textContent=c==='rate_limited'?'Lagi kebanyakan permintaan, coba sebentar lagi.':c==='not_granted'?'Izin untuk Claude belum diberikan.':c==='unavailable'?'Hitung otomatis belum tersedia di sini. Pakai Cari menu atau Manual dulu ya.':'Gagal menghitung. Coba lagi.';
+ }finally{busy=false;$('aiGo').disabled=!photo}
+}
+$('aiGo').addEventListener('click',()=>{if(photo)runEstimate({image:photo,hint:$('hint').value.trim()},'Claude lagi lihat fotonya…')});
 
 /* ---------- start ---------- */
 store={saveDay(d,list){days={...days,[d]:{date:d,items:list}};render()},saveProfile(){render()}};
